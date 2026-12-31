@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderStatus {
+  NEW
+  PREPARING
+  READY
+  SERVED
+  PAID
+  CANCELLED
+}
+
+model Category {
+  id        String     @id @default(cuid())
+  name      String
+  sortOrder Int
+  menuItems MenuItem[]
+}
+
+model MenuItem {
+  id          String      @id @default(cuid())
+  name        String
+  description String
+  price       Int
+  imageUrl    String?
+  isAvailable Boolean     @default(true)
+  categoryId  String
+  category    Category    @relation(fields: [categoryId], references: [id])
+  orderItems  OrderItem[]
+
+  @@index([categoryId])
+}
+
+model Table {
+  id       String  @id @default(cuid())
+  number   Int     @unique
+  name     String?
+  isActive Boolean @default(true)
+  orders   Order[]
+}
+
+model Order {
+  id           String      @id @default(cuid())
+  tableId      String
+  customerName String?
+  total        Int
+  status       OrderStatus @default(NEW)
+  createdAt    DateTime    @default(now())
+  table        Table       @relation(fields: [tableId], references: [id])
+  items        OrderItem[]
+
+  @@index([tableId])
+  @@index([status])
+}
+
+model OrderItem {
+  id          String    @id @default(cuid())
+  orderId     String
+  menuItemId  String
+  quantity    Int
+  priceAtOrder Int
+  note        String?
+  order       Order     @relation(fields: [orderId], references: [id])
+  menuItem    MenuItem  @relation(fields: [menuItemId], references: [id])
+
+  @@index([orderId])
+  @@index([menuItemId])
+}
