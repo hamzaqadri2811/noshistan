@@ -1,24 +1,10 @@
 import { OrderStatus } from "@/generated/prisma/enums";
+import { getKarachiDayRange } from "@/lib/karachi-day";
 import { getPrismaClient } from "@/lib/prisma";
 import type { KitchenOrder } from "@/lib/kitchen-types";
 
-function getTodayInKarachiRange(now: Date) {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Karachi",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(now);
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  const start = new Date(
-    `${values.year}-${values.month}-${values.day}T00:00:00+05:00`,
-  );
-
-  return { start, end: new Date(start.getTime() + 24 * 60 * 60 * 1000) };
-}
-
 export async function getTodayKitchenOrders(): Promise<KitchenOrder[]> {
-  const { start, end } = getTodayInKarachiRange(new Date());
+  const { start, end } = getKarachiDayRange(new Date());
   const orders = await getPrismaClient().order.findMany({
     where: {
       createdAt: { gte: start, lt: end },

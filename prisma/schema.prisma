@@ -16,6 +16,11 @@ enum OrderStatus {
   CANCELLED
 }
 
+enum PaymentMethod {
+  CASH
+  CARD
+}
+
 model Category {
   id        String     @id @default(cuid())
   name      String
@@ -53,6 +58,8 @@ model Order {
   status       OrderStatus @default(NEW)
   createdAt    DateTime    @default(now())
   readyAt      DateTime?
+  paymentMethod PaymentMethod?
+  paidAt       DateTime?
   table        Table       @relation(fields: [tableId], references: [id])
   items        OrderItem[]
 

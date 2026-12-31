@@ -68,18 +68,25 @@ function playOrderBeep(audioContext: AudioContext | null) {
     return;
   }
 
-  const oscillator = audioContext.createOscillator();
-  const gain = audioContext.createGain();
-  const endTime = audioContext.currentTime + 0.2;
+  const beepDuration = 0.25;
+  const gapDuration = 0.1;
 
-  oscillator.type = "sine";
-  oscillator.frequency.setValueAtTime(880, audioContext.currentTime);
-  gain.gain.setValueAtTime(0.15, audioContext.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, endTime);
-  oscillator.connect(gain);
-  gain.connect(audioContext.destination);
-  oscillator.start();
-  oscillator.stop(endTime);
+  for (let index = 0; index < 3; index += 1) {
+    const startTime =
+      audioContext.currentTime + index * (beepDuration + gapDuration);
+    const endTime = startTime + beepDuration;
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(880, startTime);
+    gain.gain.setValueAtTime(1.0, startTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, endTime);
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start(startTime);
+    oscillator.stop(endTime);
+  }
 }
 
 export function KitchenBoard({
