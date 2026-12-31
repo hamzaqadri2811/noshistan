@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { OrderStatus } from "@/generated/prisma/enums";
+import { StaffRole } from "@/generated/prisma/enums";
 import { getPrismaClient } from "@/lib/prisma";
+import { getStaffActionAuthorizationError } from "@/lib/staff-auth";
 
 type AdvanceOrderResult =
   | { success: true; orderId: string; status: "PREPARING" | "READY" }
@@ -11,6 +13,13 @@ type AdvanceOrderResult =
 export async function advanceOrderStatus(
   orderId: string,
 ): Promise<AdvanceOrderResult> {
+  const authorizationError = await getStaffActionAuthorizationError([
+    StaffRole.KITCHEN,
+  ]);
+  if (authorizationError) {
+    return { success: false, error: authorizationError };
+  }
+
   if (!orderId || orderId.length > 100) {
     return { success: false, error: "Invalid order number." };
   }

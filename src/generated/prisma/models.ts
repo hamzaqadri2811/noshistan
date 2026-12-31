@@ -8,6 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
+export type * from './models/Staff'
 export type * from './models/Category'
 export type * from './models/MenuItem'
 export type * from './models/Table'

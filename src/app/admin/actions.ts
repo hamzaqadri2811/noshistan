@@ -1,6 +1,8 @@
 "use server";
 
 import { getPrismaClient } from "@/lib/prisma";
+import { StaffRole } from "@/generated/prisma/enums";
+import { getStaffActionAuthorizationError } from "@/lib/staff-auth";
 
 type ActionFailure = { success: false; error: string };
 type ActionResult = { success: true } | ActionFailure;
@@ -96,6 +98,13 @@ async function categoryExists(categoryId: string) {
 }
 
 export async function createMenuItem(input: unknown): Promise<ActionResult> {
+  const authorizationError = await getStaffActionAuthorizationError([
+    StaffRole.ADMIN,
+  ]);
+  if (authorizationError) {
+    return { success: false, error: authorizationError };
+  }
+
   const validation = validateMenuItemValues(input);
   if (!validation.success) {
     return validation;
@@ -121,6 +130,13 @@ export async function updateMenuItem(
   id: unknown,
   input: unknown,
 ): Promise<ActionResult> {
+  const authorizationError = await getStaffActionAuthorizationError([
+    StaffRole.ADMIN,
+  ]);
+  if (authorizationError) {
+    return { success: false, error: authorizationError };
+  }
+
   if (!isValidId(id)) {
     return { success: false, error: "Invalid menu item." };
   }
@@ -152,6 +168,13 @@ export async function updateMenuItem(
 }
 
 export async function deleteMenuItem(id: unknown): Promise<ActionResult> {
+  const authorizationError = await getStaffActionAuthorizationError([
+    StaffRole.ADMIN,
+  ]);
+  if (authorizationError) {
+    return { success: false, error: authorizationError };
+  }
+
   if (!isValidId(id)) {
     return { success: false, error: "Invalid menu item." };
   }
@@ -182,6 +205,13 @@ export async function setMenuItemAvailability(
   id: unknown,
   isAvailable: unknown,
 ): Promise<ActionResult> {
+  const authorizationError = await getStaffActionAuthorizationError([
+    StaffRole.ADMIN,
+  ]);
+  if (authorizationError) {
+    return { success: false, error: authorizationError };
+  }
+
   if (!isValidId(id) || typeof isAvailable !== "boolean") {
     return { success: false, error: "Invalid menu item availability update." };
   }
@@ -205,6 +235,13 @@ export async function setMenuItemAvailability(
 }
 
 export async function createCategory(name: unknown): Promise<ActionResult> {
+  const authorizationError = await getStaffActionAuthorizationError([
+    StaffRole.ADMIN,
+  ]);
+  if (authorizationError) {
+    return { success: false, error: authorizationError };
+  }
+
   const nameError = validateName(name);
   if (nameError) {
     return { success: false, error: nameError };
@@ -236,6 +273,13 @@ export async function renameCategory(
   id: unknown,
   name: unknown,
 ): Promise<ActionResult> {
+  const authorizationError = await getStaffActionAuthorizationError([
+    StaffRole.ADMIN,
+  ]);
+  if (authorizationError) {
+    return { success: false, error: authorizationError };
+  }
+
   if (!isValidId(id)) {
     return { success: false, error: "Invalid category." };
   }
@@ -264,6 +308,13 @@ export async function renameCategory(
 }
 
 export async function deleteCategory(id: unknown): Promise<ActionResult> {
+  const authorizationError = await getStaffActionAuthorizationError([
+    StaffRole.ADMIN,
+  ]);
+  if (authorizationError) {
+    return { success: false, error: authorizationError };
+  }
+
   if (!isValidId(id)) {
     return { success: false, error: "Invalid category." };
   }
@@ -306,6 +357,13 @@ export async function createTable(): Promise<
   | { success: true; tableNumber: number }
   | ActionFailure
 > {
+  const authorizationError = await getStaffActionAuthorizationError([
+    StaffRole.ADMIN,
+  ]);
+  if (authorizationError) {
+    return { success: false, error: authorizationError };
+  }
+
   try {
     const table = await getPrismaClient().$transaction(async (transaction) => {
       const result = await transaction.table.aggregate({
@@ -343,6 +401,13 @@ export async function setTableActive(
   id: unknown,
   isActive: unknown,
 ): Promise<ActionResult> {
+  const authorizationError = await getStaffActionAuthorizationError([
+    StaffRole.ADMIN,
+  ]);
+  if (authorizationError) {
+    return { success: false, error: authorizationError };
+  }
+
   if (!isValidId(id) || typeof isActive !== "boolean") {
     return { success: false, error: "Invalid table status update." };
   }

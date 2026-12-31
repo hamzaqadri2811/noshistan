@@ -27,3 +27,13 @@ export const PaymentMethod = {
 } as const
 
 export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod]
+
+
+export const StaffRole = {
+  ADMIN: 'ADMIN',
+  KITCHEN: 'KITCHEN',
+  WAITER: 'WAITER',
+  CASHIER: 'CASHIER'
+} as const
+
+export type StaffRole = (typeof StaffRole)[keyof typeof StaffRole]

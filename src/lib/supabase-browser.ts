@@ -1,6 +1,7 @@
 "use client";
 
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createBrowserClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 let client: SupabaseClient | null = null;
 let clientPromise: Promise<SupabaseClient | null> | null = null;
@@ -58,7 +59,7 @@ export function getSupabaseBrowserClient(): Promise<SupabaseClient | null> {
         throw new Error("Supabase returned invalid browser configuration.");
       }
 
-      client = createClient(configuration.url, configuration.anonKey);
+      client = createBrowserClient(configuration.url, configuration.anonKey);
       return client;
     })();
   }

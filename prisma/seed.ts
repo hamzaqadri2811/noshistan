@@ -53,6 +53,24 @@ const categorySeeds = [
 ];
 
 async function main() {
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  if (!adminEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail)) {
+    throw new Error("Set a valid ADMIN_EMAIL before seeding the admin staff account.");
+  }
+
+  await prisma.staff.upsert({
+    where: { email: adminEmail },
+    create: {
+      email: adminEmail,
+      name: process.env.ADMIN_NAME?.trim() || adminEmail.split("@")[0],
+      role: "ADMIN",
+    },
+    update: {
+      name: process.env.ADMIN_NAME?.trim() || adminEmail.split("@")[0],
+      role: "ADMIN",
+    },
+  });
+
   for (const categorySeed of categorySeeds) {
     const existingCategory = await prisma.category.findFirst({
       where: { name: categorySeed.name },

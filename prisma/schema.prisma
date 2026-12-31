@@ -21,6 +21,20 @@ enum PaymentMethod {
   CARD
 }
 
+enum StaffRole {
+  ADMIN
+  KITCHEN
+  WAITER
+  CASHIER
+}
+
+model Staff {
+  id    String    @id @default(cuid())
+  email String    @unique
+  role  StaffRole
+  name  String
+}
+
 model Category {
   id        String     @id @default(cuid())
   name      String

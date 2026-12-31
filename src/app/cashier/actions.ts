@@ -1,7 +1,9 @@
 "use server";
 
 import { OrderStatus, PaymentMethod } from "@/generated/prisma/enums";
+import { StaffRole } from "@/generated/prisma/enums";
 import { getPrismaClient } from "@/lib/prisma";
+import { getStaffActionAuthorizationError } from "@/lib/staff-auth";
 
 type PaymentMethodInput = "CASH" | "CARD";
 
@@ -16,6 +18,13 @@ export async function markTablePaid(
   paymentMethod: PaymentMethodInput,
   expectedOrderIds: string[],
 ): Promise<MarkTablePaidResult> {
+  const authorizationError = await getStaffActionAuthorizationError([
+    StaffRole.CASHIER,
+  ]);
+  if (authorizationError) {
+    return { success: false, error: authorizationError };
+  }
+
   if (typeof tableId !== "string" || !tableId || tableId.length > 100) {
     return { success: false, error: "Invalid table." };
   }
