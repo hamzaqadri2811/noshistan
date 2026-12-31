@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { MenuExperience } from "@/components/menu-experience";
 import { getPrismaClient } from "@/lib/prisma";
 
@@ -6,6 +7,7 @@ export async function MenuTableData({
 }: {
   params: Promise<{ tableNumber: string }>;
 }) {
+  await connection();
   const { tableNumber } = await params;
   const number = Number(tableNumber);
 
