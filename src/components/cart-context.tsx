@@ -10,6 +10,7 @@ import type { MenuEntry } from "@/lib/menu-types";
 
 export type CartItem = MenuEntry & {
   quantity: number;
+  note?: string;
 };
 
 type CartContextValue = {
@@ -20,6 +21,8 @@ type CartContextValue = {
   incrementItem: (itemId: string) => void;
   decrementItem: (itemId: string) => void;
   removeItem: (itemId: string) => void;
+  setItemNote: (itemId: string, note: string) => void;
+  clear: () => void;
 };
 
 type CartStore = {
@@ -60,7 +63,8 @@ function isCartItem(value: unknown): value is CartItem {
     "quantity" in value &&
     typeof value.quantity === "number" &&
     Number.isSafeInteger(value.quantity) &&
-    value.quantity > 0
+    value.quantity > 0 &&
+    (!("note" in value) || typeof value.note === "string")
   );
 }
 
@@ -181,6 +185,18 @@ export function CartProvider({
     );
   }
 
+  function setItemNote(itemId: string, note: string) {
+    updateCart(storageKey, (currentItems) =>
+      currentItems.map((item) =>
+        item.id === itemId ? { ...item, note } : item,
+      ),
+    );
+  }
+
+  function clear() {
+    updateCart(storageKey, () => []);
+  }
+
   const totalQuantity = items.reduce((total, item) => total + item.quantity, 0);
   const totalPrice = items.reduce(
     (total, item) => total + item.price * item.quantity,
@@ -197,6 +213,8 @@ export function CartProvider({
         incrementItem,
         decrementItem,
         removeItem,
+        setItemNote,
+        clear,
       }}
     >
       {children}

@@ -98,7 +98,12 @@ function MenuScreen({ tableNumber, categories }: MenuExperienceProps) {
           onOpen={() => setIsCartOpen(true)}
         />
       )}
-      {isCartOpen && <CartView onClose={() => setIsCartOpen(false)} />}
+      {isCartOpen && (
+        <CartView
+          tableNumber={tableNumber}
+          onClose={() => setIsCartOpen(false)}
+        />
+      )}
     </main>
   );
 }

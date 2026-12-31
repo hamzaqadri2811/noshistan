@@ -11,4 +11,4 @@ A restaurant QR menu and ordering system built with Next.js, Prisma, PostgreSQL,
 5. Create the database tables with `npm run db:push`.
 6. Add the sample menu and tables with `npm run db:seed`.
 
-The home page queries available menu items from PostgreSQL and displays them grouped by category.
+The home page queries available menu items from PostgreSQL and displays them grouped by category. Customer menus are available at `/menu/[tableNumber]`; guests can filter and search items, maintain a table-specific cart, and place orders. Order totals are calculated from current database prices on the server. Order confirmations are available at `/order/[orderId]` and refresh their status every five seconds.
