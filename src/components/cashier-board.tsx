@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Banknote, CreditCard, Radio, Receipt } from "lucide-react";
 import { markTablePaid } from "@/app/cashier/actions";
+import { AnimatedCounter } from "@/components/animated-counter";
+import { formatPKR, parseOrderAddons } from "@/lib/plate-builder";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 import type {
   CashierData,
@@ -25,20 +28,7 @@ function isCashierOrder(value: unknown): value is CashierOrder {
     "total" in value &&
     typeof value.total === "number" &&
     "items" in value &&
-    Array.isArray(value.items) &&
-    value.items.every(
-      (item: unknown) =>
-        typeof item === "object" &&
-        item !== null &&
-        "id" in item &&
-        typeof item.id === "string" &&
-        "name" in item &&
-        typeof item.name === "string" &&
-        "quantity" in item &&
-        typeof item.quantity === "number" &&
-        "note" in item &&
-        (typeof item.note === "string" || item.note === null),
-    )
+    Array.isArray(value.items)
   );
 }
 
@@ -93,10 +83,6 @@ async function fetchCashierData(): Promise<CashierData> {
     throw new Error("The server returned invalid cashier data.");
   }
   return result;
-}
-
-function formatRupees(amount: number) {
-  return `Rs. ${amount.toLocaleString("en-PK")}`;
 }
 
 export function CashierBoard({ initialData }: { initialData: CashierData }) {
@@ -201,7 +187,7 @@ export function CashierBoard({ initialData }: { initialData: CashierData }) {
     const total = servedOrders.reduce((sum, order) => sum + order.total, 0);
     const methodLabel = method === "CASH" ? "Cash" : "Card";
     const confirmed = window.confirm(
-      `Mark ${formatRupees(total)} paid by ${methodLabel} for Table ${table.number}?`,
+      `Mark ${formatPKR(total)} paid by ${methodLabel} for Table ${table.number}?`,
     );
     if (!confirmed) {
       return;
@@ -222,7 +208,7 @@ export function CashierBoard({ initialData }: { initialData: CashierData }) {
         return;
       }
       setPaymentNotice(
-        `Recorded ${formatRupees(result.paidTotal)} for ${result.paidOrderCount} ${
+        `Recorded ${formatPKR(result.paidTotal)} for ${result.paidOrderCount} ${
           result.paidOrderCount === 1 ? "order" : "orders"
         }.`,
       );
@@ -262,75 +248,115 @@ export function CashierBoard({ initialData }: { initialData: CashierData }) {
     }
   }
 
-  const realtimeMessage =
-    realtimeStatus === "connected"
-      ? "Realtime connected; polling every 15 seconds."
-      : realtimeStatus === "connecting"
-        ? "Connecting to Realtime; polling every 15 seconds."
-        : realtimeStatus === "unconfigured"
-          ? "Realtime is not configured; polling every 15 seconds."
-          : "Realtime disconnected; polling every 15 seconds.";
-
   return (
-    <main className="mx-auto min-h-screen w-full max-w-5xl space-y-8 px-4 py-6">
-      <header className="border-b border-black pb-4">
-        <h1 className="text-2xl font-semibold">Noshistan Cashier</h1>
-        <p className="mt-1 text-sm" role="status" aria-live="polite">
-          {realtimeMessage}
+    <main className="mx-auto min-h-screen w-full max-w-7xl space-y-10 px-4 py-6 sm:px-6 sm:py-8">
+      <header className="border-b border-border-warm pb-5">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-saffron-deep">
+          Point of Sale · {data.tables.length} Open Bill
+          {data.tables.length === 1 ? "" : "s"}
+        </p>
+        <h1 className="mt-1 font-serif text-4xl font-semibold tracking-tight text-charcoal sm:text-5xl">
+          Cashier <em className="italic font-medium text-saffron">Desk.</em>
+        </h1>
+        <p
+          className="mt-2 inline-flex items-center gap-2 text-xs font-medium text-ink-muted"
+          role="status"
+          aria-live="polite"
+        >
+          <Radio
+            className={`h-3.5 w-3.5 ${
+              realtimeStatus === "connected"
+                ? "text-status-ready"
+                : "text-saffron"
+            }`}
+            aria-hidden="true"
+          />
+          {realtimeStatus === "connected"
+            ? "Realtime live"
+            : realtimeStatus === "connecting"
+              ? "Connecting realtime..."
+              : "Polling every 15s"}
         </p>
       </header>
 
       {refreshError && (
-        <p role="alert" className="border border-black p-3 text-sm">
+        <p role="alert" className="rounded-2xl bg-saffron-soft px-4 py-3 text-sm text-charcoal">
           {refreshError}
         </p>
       )}
       {paymentNotice && (
-        <p role="status" className="border border-black p-3 text-sm">
+        <p role="status" className="rounded-2xl bg-status-ready-bg px-4 py-3 text-sm font-medium text-status-ready">
           {paymentNotice}
         </p>
       )}
 
+      {/* Daily Summary */}
       <section aria-labelledby="summary-heading">
-        <h2 id="summary-heading" className="mb-4 text-xl font-semibold">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-saffron-deep">
+          01 / Today&apos;s Register
+        </p>
+        <h2 id="summary-heading" className="sr-only">
           Today&apos;s summary
         </h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <article className="border border-black p-3">
-            <h3 className="text-sm">Total sales</h3>
-            <p className="mt-1 text-lg font-semibold">
-              {formatRupees(data.summary.salesTotal)}
+        <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <article className="rounded-3xl bg-charcoal p-5 text-cream shadow-warm">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-saffron">
+              Total Sales
+            </h3>
+            <p className="mt-2 font-serif text-3xl font-bold sm:text-4xl">
+              <AnimatedCounter value={data.summary.salesTotal} prefix="Rs. " />
             </p>
           </article>
-          <article className="border border-black p-3">
-            <h3 className="text-sm">Orders today</h3>
-            <p className="mt-1 text-lg font-semibold">
-              {data.summary.orderCount}
+          <article className="rounded-3xl border border-border-warm bg-cream-card p-5 shadow-warm-sm">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+              Orders Today
+            </h3>
+            <p className="mt-2 font-serif text-3xl font-bold text-charcoal sm:text-4xl">
+              <AnimatedCounter value={data.summary.orderCount} />
             </p>
           </article>
-          <article className="border border-black p-3">
-            <h3 className="text-sm">Cash</h3>
-            <p className="mt-1 text-lg font-semibold">
-              {formatRupees(data.summary.cashTotal)}
+          <article className="rounded-3xl border border-border-warm bg-cream-card p-5 shadow-warm-sm">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+              Cash
+            </h3>
+            <p className="mt-2 font-serif text-3xl font-bold text-charcoal sm:text-4xl">
+              <AnimatedCounter value={data.summary.cashTotal} prefix="Rs. " />
             </p>
           </article>
-          <article className="border border-black p-3">
-            <h3 className="text-sm">Card</h3>
-            <p className="mt-1 text-lg font-semibold">
-              {formatRupees(data.summary.cardTotal)}
+          <article className="rounded-3xl border border-border-warm bg-cream-card p-5 shadow-warm-sm">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+              Card
+            </h3>
+            <p className="mt-2 font-serif text-3xl font-bold text-charcoal sm:text-4xl">
+              <AnimatedCounter value={data.summary.cardTotal} prefix="Rs. " />
             </p>
           </article>
         </div>
       </section>
 
+      {/* Unpaid Bills */}
       <section aria-labelledby="bills-heading">
-        <h2 id="bills-heading" className="mb-4 text-xl font-semibold">
-          Unpaid bills
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-saffron-deep">
+          02 / Open Bills
+        </p>
+        <h2 id="bills-heading" className="mt-1 font-serif text-2xl font-semibold text-charcoal">
+          Unpaid tables
         </h2>
+
         {data.tables.length === 0 ? (
-          <p>No unpaid bills</p>
+          <div className="mt-4 flex flex-col items-center justify-center rounded-3xl border border-dashed border-border-warm bg-cream-card px-6 py-14 text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-cream-soft text-ink-muted">
+              <Receipt className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <p className="mt-3 font-serif text-xl font-semibold text-charcoal">
+              No unpaid bills
+            </p>
+            <p className="mt-1 text-sm text-ink-muted">
+              Every served table has been settled.
+            </p>
+          </div>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="mt-5 grid gap-5 md:grid-cols-2">
             {data.tables.map((table) => {
               const servedOrders = table.orders.filter(
                 (order) => order.status === "SERVED",
@@ -347,76 +373,119 @@ export function CashierBoard({ initialData }: { initialData: CashierData }) {
               return (
                 <article
                   key={table.id}
-                  className="space-y-4 border border-black p-4"
+                  className="flex flex-col justify-between overflow-hidden rounded-3xl border border-border-warm bg-cream-card shadow-warm-sm"
                 >
-                  <header>
-                    <h3 className="text-3xl font-semibold">
-                      Table {table.number}
-                    </h3>
-                    {table.name && <p className="mt-1">{table.name}</p>}
-                  </header>
-
-                  <ul className="space-y-4 border-y border-gray-400 py-3">
-                    {table.orders.map((order) => (
-                      <li key={order.id} className="space-y-2">
-                        <p className="break-all text-sm">
-                          Order #{order.id} ·{" "}
-                          {order.status === "READY"
-                            ? "Not served yet"
-                            : "Served · Unpaid"}
+                  <div>
+                    <header className="flex items-center justify-between bg-charcoal px-6 py-4 text-cream">
+                      <div>
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-saffron">
+                          {table.name ?? `Table ${table.number}`}
                         </p>
-                        <ul className="space-y-1">
-                          {order.items.map((item) => (
-                            <li key={item.id}>
-                              {item.quantity} × {item.name}
-                              {item.note && (
-                                <p className="ml-4 text-sm">Note: {item.note}</p>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                        <p className="text-sm">
-                          Order total: {formatRupees(order.total)}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
+                        <h3 className="font-serif text-4xl font-bold leading-none">
+                          Table {table.number}
+                        </h3>
+                      </div>
+                      <div className="text-right">
+                        <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-cream/65">
+                          Total Due
+                        </span>
+                        <span className="font-serif text-3xl font-bold text-saffron">
+                          {formatPKR(total)}
+                        </span>
+                      </div>
+                    </header>
 
-                  <p className="flex justify-between font-semibold">
-                    <span>Total due for served orders</span>
-                    <span>{formatRupees(total)}</span>
-                  </p>
+                    <ul className="divide-y divide-dashed divide-border-warm px-6 py-2">
+                      {table.orders.map((order) => (
+                        <li key={order.id} className="py-3.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold text-ink-muted">
+                              Order #{order.id.slice(-5).toUpperCase()}
+                            </span>
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] ${
+                                order.status === "READY"
+                                  ? "bg-saffron-soft text-saffron-deep"
+                                  : "bg-status-ready-bg text-status-ready"
+                              }`}
+                            >
+                              {order.status === "READY"
+                                ? "Not served yet"
+                                : "Served"}
+                            </span>
+                          </div>
+                          <ul className="mt-2 space-y-1.5">
+                            {order.items.map((item) => {
+                              const addons = parseOrderAddons(item.addons);
+                              return (
+                                <li key={item.id} className="text-sm text-charcoal">
+                                  <span className="font-semibold">
+                                    {item.quantity}× {item.name}
+                                  </span>
+                                  {item.portion && (
+                                    <span className="ml-1.5 text-xs text-saffron-deep">
+                                      ({item.portion})
+                                    </span>
+                                  )}
+                                  {addons.length > 0 && (
+                                    <span className="block pl-4 text-xs text-ink-muted">
+                                      + {addons.map((addon) => addon.name).join(", ")}
+                                    </span>
+                                  )}
+                                  {item.note && (
+                                    <span className="block pl-4 text-xs italic text-ink-muted">
+                                      Note: {item.note}
+                                    </span>
+                                  )}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                          <p className="mt-2 text-right font-serif text-base font-semibold text-charcoal">
+                            {formatPKR(order.total)}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
 
-                  {readyOrders.length > 0 && (
-                    <p className="text-sm">
-                      {readyOrders.length}{" "}
-                      {readyOrders.length === 1 ? "order is" : "orders are"} not
-                      served yet and excluded from this bill.
-                    </p>
-                  )}
-                  {actionErrors[table.id] && (
-                    <p role="alert" className="border border-black p-2 text-sm">
-                      {actionErrors[table.id]}
-                    </p>
-                  )}
+                  <div className="space-y-3 border-t border-border-warm bg-cream-soft/50 p-5">
+                    {readyOrders.length > 0 && (
+                      <p className="text-xs font-medium text-ink-muted">
+                        {readyOrders.length}{" "}
+                        {readyOrders.length === 1 ? "order is" : "orders are"} not
+                        served yet and excluded from this total.
+                      </p>
+                    )}
+                    {actionErrors[table.id] && (
+                      <p
+                        role="alert"
+                        className="rounded-xl bg-status-new-bg px-3 py-2 text-xs text-status-new"
+                      >
+                        {actionErrors[table.id]}
+                      </p>
+                    )}
 
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => void payTable(table, "CASH")}
-                      disabled={isPending || servedOrders.length === 0}
-                      className="border border-black px-3 py-3 disabled:opacity-50"
-                    >
-                      {isPending ? "Processing..." : "Mark Paid (Cash)"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void payTable(table, "CARD")}
-                      disabled={isPending || servedOrders.length === 0}
-                      className="border border-black px-3 py-3 disabled:opacity-50"
-                    >
-                      {isPending ? "Processing..." : "Mark Paid (Card)"}
-                    </button>
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        onClick={() => void payTable(table, "CASH")}
+                        disabled={isPending || servedOrders.length === 0}
+                        className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-saffron px-4 text-xs font-bold uppercase tracking-[0.14em] text-charcoal shadow-warm-sm transition-colors hover:bg-charcoal hover:text-cream disabled:opacity-45"
+                      >
+                        <Banknote className="h-4 w-4" aria-hidden="true" />
+                        <span>{isPending ? "Saving..." : "Paid (Cash)"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void payTable(table, "CARD")}
+                        disabled={isPending || servedOrders.length === 0}
+                        className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-charcoal px-4 text-xs font-bold uppercase tracking-[0.14em] text-cream transition-colors hover:bg-saffron hover:text-charcoal disabled:opacity-45"
+                      >
+                        <CreditCard className="h-4 w-4" aria-hidden="true" />
+                        <span>{isPending ? "Saving..." : "Paid (Card)"}</span>
+                      </button>
+                    </div>
                   </div>
                 </article>
               );

@@ -7,9 +7,35 @@ import {
   type ReactNode,
 } from "react";
 import type { MenuEntry } from "@/lib/menu-types";
+import {
+  buildCartKey,
+  calculatePlateUnitPrice,
+  getPortionOption,
+  type PortionId,
+  type SelectedAddon,
+} from "@/lib/plate-builder";
 
-export type CartItem = MenuEntry & {
+export type CartItem = {
+  cartKey: string;
+  id: string;
+  name: string;
+  description: string;
+  basePrice: number;
+  price: number;
+  imageUrl: string | null;
+  categoryName: string;
   quantity: number;
+  portion?: PortionId;
+  portionLabel?: string;
+  addons: SelectedAddon[];
+  note?: string;
+};
+
+type AddCustomizedPayload = {
+  item: MenuEntry;
+  portion?: PortionId;
+  addons?: SelectedAddon[];
+  quantity?: number;
   note?: string;
 };
 
@@ -18,10 +44,11 @@ type CartContextValue = {
   totalQuantity: number;
   totalPrice: number;
   addItem: (item: MenuEntry) => void;
-  incrementItem: (itemId: string) => void;
-  decrementItem: (itemId: string) => void;
-  removeItem: (itemId: string) => void;
-  setItemNote: (itemId: string, note: string) => void;
+  addCustomizedItem: (payload: AddCustomizedPayload) => void;
+  incrementItem: (cartKey: string) => void;
+  decrementItem: (cartKey: string) => void;
+  removeItem: (cartKey: string) => void;
+  setItemNote: (cartKey: string, note: string) => void;
   clear: () => void;
 };
 
@@ -44,18 +71,37 @@ function getCartStore(storageKey: string) {
   return store;
 }
 
+function isSelectedAddon(value: unknown): value is SelectedAddon {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "id" in value &&
+    typeof value.id === "string" &&
+    "name" in value &&
+    typeof value.name === "string" &&
+    "price" in value &&
+    typeof value.price === "number" &&
+    "group" in value &&
+    (value.group === "Sides" || value.group === "Drinks" || value.group === "Sauces")
+  );
+}
+
 function isCartItem(value: unknown): value is CartItem {
   if (typeof value !== "object" || value === null) {
     return false;
   }
 
   return (
+    "cartKey" in value &&
+    typeof value.cartKey === "string" &&
     "id" in value &&
     typeof value.id === "string" &&
     "name" in value &&
     typeof value.name === "string" &&
     "description" in value &&
     typeof value.description === "string" &&
+    "basePrice" in value &&
+    typeof value.basePrice === "number" &&
     "price" in value &&
     typeof value.price === "number" &&
     Number.isSafeInteger(value.price) &&
@@ -64,6 +110,9 @@ function isCartItem(value: unknown): value is CartItem {
     typeof value.quantity === "number" &&
     Number.isSafeInteger(value.quantity) &&
     value.quantity > 0 &&
+    "addons" in value &&
+    Array.isArray(value.addons) &&
+    value.addons.every(isSelectedAddon) &&
     (!("note" in value) || typeof value.note === "string")
   );
 }
@@ -81,10 +130,11 @@ function loadCart(storageKey: string, store: CartStore) {
     const savedCart = window.localStorage.getItem(storageKey);
     if (savedCart !== null) {
       const parsedCart: unknown = JSON.parse(savedCart);
-      if (!isCart(parsedCart)) {
-        throw new Error("Saved cart data has an invalid format.");
+      if (isCart(parsedCart)) {
+        store.items = parsedCart;
+      } else {
+        window.localStorage.removeItem(storageKey);
       }
-      store.items = parsedCart;
     }
   } catch (error) {
     console.error(`Unable to restore the cart for ${storageKey}.`, error);
@@ -128,7 +178,7 @@ export function CartProvider({
   tableNumber: number;
   children: ReactNode;
 }) {
-  const storageKey = `noshistan-cart-${tableNumber}`;
+  const storageKey = `noshistan-cart-v2-${tableNumber}`;
   const subscribe = (listener: () => void) =>
     subscribeToCart(storageKey, listener);
   const getSnapshot = () => getCartStore(storageKey).items;
@@ -139,36 +189,76 @@ export function CartProvider({
     getServerSnapshot,
   );
 
-  function addItem(item: MenuEntry) {
+  function addCustomizedItem({
+    item,
+    portion,
+    addons = [],
+    quantity = 1,
+    note,
+  }: AddCustomizedPayload) {
+    const addonIds = addons.map((addon) => addon.id);
+    const cartKey = buildCartKey(item.id, portion, addonIds);
+    const unitPrice = portion
+      ? calculatePlateUnitPrice(item.price, portion, addonIds)
+      : item.price + addons.reduce((sum, addon) => sum + addon.price, 0);
+    const portionLabel = portion ? getPortionOption(portion).label : undefined;
+
     updateCart(storageKey, (currentItems) => {
       const existingItem = currentItems.find(
-        (cartItem) => cartItem.id === item.id,
+        (cartItem) => cartItem.cartKey === cartKey,
       );
 
       if (existingItem) {
         return currentItems.map((cartItem) =>
-          cartItem.id === item.id
-            ? { ...cartItem, quantity: cartItem.quantity + 1 }
+          cartItem.cartKey === cartKey
+            ? {
+                ...cartItem,
+                quantity: cartItem.quantity + quantity,
+                note: note?.trim() ? note.trim() : cartItem.note,
+              }
             : cartItem,
         );
       }
 
-      return [...currentItems, { ...item, quantity: 1 }];
+      return [
+        ...currentItems,
+        {
+          cartKey,
+          id: item.id,
+          name: item.name,
+          description: item.description,
+          basePrice: item.price,
+          price: unitPrice,
+          imageUrl: item.imageUrl,
+          categoryName: item.categoryName,
+          quantity,
+          portion,
+          portionLabel,
+          addons,
+          note: note?.trim() || undefined,
+        },
+      ];
     });
   }
 
-  function incrementItem(itemId: string) {
+  function addItem(item: MenuEntry) {
+    addCustomizedItem({ item });
+  }
+
+  function incrementItem(cartKey: string) {
     updateCart(storageKey, (currentItems) =>
       currentItems.map((item) =>
-        item.id === itemId ? { ...item, quantity: item.quantity + 1 } : item,
+        item.cartKey === cartKey
+          ? { ...item, quantity: item.quantity + 1 }
+          : item,
       ),
     );
   }
 
-  function decrementItem(itemId: string) {
+  function decrementItem(cartKey: string) {
     updateCart(storageKey, (currentItems) =>
       currentItems.flatMap((item) => {
-        if (item.id !== itemId) {
+        if (item.cartKey !== cartKey) {
           return [item];
         }
         if (item.quantity === 1) {
@@ -179,16 +269,16 @@ export function CartProvider({
     );
   }
 
-  function removeItem(itemId: string) {
+  function removeItem(cartKey: string) {
     updateCart(storageKey, (currentItems) =>
-      currentItems.filter((item) => item.id !== itemId),
+      currentItems.filter((item) => item.cartKey !== cartKey),
     );
   }
 
-  function setItemNote(itemId: string, note: string) {
+  function setItemNote(cartKey: string, note: string) {
     updateCart(storageKey, (currentItems) =>
       currentItems.map((item) =>
-        item.id === itemId ? { ...item, note } : item,
+        item.cartKey === cartKey ? { ...item, note } : item,
       ),
     );
   }
@@ -210,6 +300,7 @@ export function CartProvider({
         totalQuantity,
         totalPrice,
         addItem,
+        addCustomizedItem,
         incrementItem,
         decrementItem,
         removeItem,

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowRight, Lock, Mail } from "lucide-react";
 import { getStaffDestination } from "@/app/login/actions";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 
@@ -52,36 +53,65 @@ export function LoginForm() {
   }
 
   return (
-    <form className="space-y-4" onSubmit={submit}>
+    <form className="space-y-5" onSubmit={submit}>
       <label className="block">
-        <span className="mb-1 block">Email</span>
-        <input
-          autoComplete="username"
-          className="w-full rounded border px-3 py-2"
-          type="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          required
-        />
+        <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
+          Email
+        </span>
+        <div className="relative">
+          <Mail
+            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+            aria-hidden="true"
+          />
+          <input
+            autoComplete="username"
+            className="min-h-[52px] w-full rounded-full border border-border-warm bg-cream-card pl-11 pr-4 text-sm text-charcoal shadow-warm-sm placeholder:text-ink-muted/70"
+            type="email"
+            placeholder="name@noshistan.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required
+          />
+        </div>
       </label>
+
       <label className="block">
-        <span className="mb-1 block">Password</span>
-        <input
-          autoComplete="current-password"
-          className="w-full rounded border px-3 py-2"
-          type="password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          required
-        />
+        <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
+          Password
+        </span>
+        <div className="relative">
+          <Lock
+            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+            aria-hidden="true"
+          />
+          <input
+            autoComplete="current-password"
+            className="min-h-[52px] w-full rounded-full border border-border-warm bg-cream-card pl-11 pr-4 text-sm text-charcoal shadow-warm-sm placeholder:text-ink-muted/70"
+            type="password"
+            placeholder="Enter your password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            required
+          />
+        </div>
       </label>
-      {error ? <p role="alert">{error}</p> : null}
+
+      {error ? (
+        <p
+          role="alert"
+          className="rounded-2xl border border-status-new/30 bg-status-new-bg px-4 py-3 text-xs font-medium text-status-new"
+        >
+          {error}
+        </p>
+      ) : null}
+
       <button
-        className="rounded border px-4 py-2"
+        className="inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full bg-saffron px-6 text-sm font-bold uppercase tracking-[0.14em] text-charcoal shadow-warm-sm transition-colors hover:bg-charcoal hover:text-cream disabled:opacity-50"
         type="submit"
         disabled={isSubmitting}
       >
-        {isSubmitting ? "Signing in..." : "Sign in"}
+        <span>{isSubmitting ? "Signing in..." : "Sign in"}</span>
+        {!isSubmitting && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
       </button>
     </form>
   );

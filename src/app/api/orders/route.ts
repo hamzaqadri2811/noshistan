@@ -1,4 +1,11 @@
 import { OrderStatus } from "@/generated/prisma/enums";
+import {
+  calculatePlateUnitPrice,
+  getAddonById,
+  getPortionOption,
+  type PortionId,
+  type SelectedAddon,
+} from "@/lib/plate-builder";
 import { getPrismaClient } from "@/lib/prisma";
 
 const MAX_DATABASE_INT = 2_147_483_647;
@@ -6,6 +13,8 @@ const MAX_DATABASE_INT = 2_147_483_647;
 type OrderItemRequest = {
   menuItemId: string;
   quantity: number;
+  portion?: PortionId;
+  addonIds?: string[];
   note?: string;
 };
 
@@ -17,6 +26,10 @@ type OrderRequest = {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
+}
+
+function isPortionId(value: unknown): value is PortionId {
+  return value === "single" || value === "double" || value === "family";
 }
 
 function parseOrderRequest(
@@ -59,7 +72,6 @@ function parseOrderRequest(
     };
   }
 
-  const seenItemIds = new Set<string>();
   const validatedItems: OrderItemRequest[] = [];
 
   for (const item of items) {
@@ -67,7 +79,7 @@ function parseOrderRequest(
       return { success: false, error: "The order contains an invalid item." };
     }
 
-    const { menuItemId, quantity, note } = item;
+    const { menuItemId, quantity, portion, addonIds, note } = item;
     if (
       typeof menuItemId !== "string" ||
       menuItemId.length === 0 ||
@@ -76,12 +88,6 @@ function parseOrderRequest(
       return {
         success: false,
         error: "The order contains an invalid menu item.",
-      };
-    }
-    if (seenItemIds.has(menuItemId)) {
-      return {
-        success: false,
-        error: "Each menu item can only appear once in an order.",
       };
     }
     if (
@@ -95,6 +101,30 @@ function parseOrderRequest(
         error: "Each item quantity must be a positive whole number.",
       };
     }
+    if (portion !== undefined && portion !== null && !isPortionId(portion)) {
+      return {
+        success: false,
+        error: "Invalid portion size selected.",
+      };
+    }
+
+    const normalizedAddonIds: string[] = [];
+    if (addonIds !== undefined && addonIds !== null) {
+      if (!Array.isArray(addonIds) || addonIds.length > 20) {
+        return { success: false, error: "Invalid add-ons selected." };
+      }
+      const seenAddons = new Set<string>();
+      for (const addonId of addonIds) {
+        if (typeof addonId !== "string" || !getAddonById(addonId)) {
+          return { success: false, error: "Unknown add-on selected." };
+        }
+        if (!seenAddons.has(addonId)) {
+          seenAddons.add(addonId);
+          normalizedAddonIds.push(addonId);
+        }
+      }
+    }
+
     if (
       note !== undefined &&
       note !== null &&
@@ -106,10 +136,11 @@ function parseOrderRequest(
       };
     }
 
-    seenItemIds.add(menuItemId);
     validatedItems.push({
       menuItemId,
       quantity,
+      portion: isPortionId(portion) ? portion : undefined,
+      addonIds: normalizedAddonIds,
       note: typeof note === "string" ? note.trim() || undefined : undefined,
     });
   }
@@ -130,7 +161,10 @@ export async function POST(request: Request) {
   try {
     requestBody = await request.json();
   } catch {
-    return Response.json({ error: "Invalid JSON in order request." }, { status: 400 });
+    return Response.json(
+      { error: "Invalid JSON in order request." },
+      { status: 400 },
+    );
   }
 
   const parsedRequest = parseOrderRequest(requestBody);
@@ -153,15 +187,19 @@ export async function POST(request: Request) {
         } as const;
       }
 
+      const uniqueMenuItemIds = [
+        ...new Set(orderRequest.items.map((item) => item.menuItemId)),
+      ];
+
       const availableItems = await transaction.menuItem.findMany({
         where: {
-          id: { in: orderRequest.items.map((item) => item.menuItemId) },
+          id: { in: uniqueMenuItemIds },
           isAvailable: true,
         },
         select: { id: true, price: true },
       });
 
-      if (availableItems.length !== orderRequest.items.length) {
+      if (availableItems.length !== uniqueMenuItemIds.length) {
         return {
           error:
             "One or more menu items are no longer available. Refresh the menu and try again.",
@@ -191,7 +229,22 @@ export async function POST(request: Request) {
           } as const;
         }
 
-        const lineTotal = menuItem.price * requestedItem.quantity;
+        const portionId: PortionId = requestedItem.portion ?? "single";
+        const addonIds = requestedItem.addonIds ?? [];
+        const selectedAddons: SelectedAddon[] = addonIds.flatMap((id) => {
+          const addon = getAddonById(id);
+          return addon
+            ? [{ id: addon.id, name: addon.name, price: addon.price, group: addon.group }]
+            : [];
+        });
+
+        const unitPrice = calculatePlateUnitPrice(
+          menuItem.price,
+          portionId,
+          addonIds,
+        );
+        const lineTotal = unitPrice * requestedItem.quantity;
+
         if (
           !Number.isSafeInteger(lineTotal) ||
           lineTotal > MAX_DATABASE_INT - total
@@ -203,10 +256,16 @@ export async function POST(request: Request) {
         }
         total += lineTotal;
 
+        const portionLabel = requestedItem.portion
+          ? getPortionOption(requestedItem.portion).label
+          : null;
+
         orderItems.push({
           menuItem: { connect: { id: menuItem.id } },
           quantity: requestedItem.quantity,
-          priceAtOrder: menuItem.price,
+          priceAtOrder: unitPrice,
+          portion: portionLabel,
+          addons: selectedAddons.length > 0 ? selectedAddons : undefined,
           note: requestedItem.note ?? null,
         });
       }

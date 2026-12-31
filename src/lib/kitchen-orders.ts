@@ -1,5 +1,6 @@
 import { OrderStatus } from "@/generated/prisma/enums";
 import { getKarachiDayRange } from "@/lib/karachi-day";
+import { parseOrderAddons } from "@/lib/plate-builder";
 import { getPrismaClient } from "@/lib/prisma";
 import type { KitchenOrder } from "@/lib/kitchen-types";
 
@@ -22,6 +23,8 @@ export async function getTodayKitchenOrders(): Promise<KitchenOrder[]> {
         select: {
           id: true,
           quantity: true,
+          portion: true,
+          addons: true,
           note: true,
           menuItem: { select: { name: true } },
         },
@@ -48,6 +51,8 @@ export async function getTodayKitchenOrders(): Promise<KitchenOrder[]> {
         id: item.id,
         name: item.menuItem.name,
         quantity: item.quantity,
+        portion: item.portion,
+        addons: parseOrderAddons(item.addons),
         note: item.note,
       })),
     };

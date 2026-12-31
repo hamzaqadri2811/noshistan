@@ -3,6 +3,10 @@ export type MenuEntry = {
   name: string;
   description: string;
   price: number;
+  imageUrl: string | null;
+  isFeatured: boolean;
+  spiceLevel: number;
+  categoryName: string;
 };
 
 export type MenuCategory = {

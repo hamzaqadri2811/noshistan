@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatedCounter } from "@/components/animated-counter";
 import { AdminCategoriesSection } from "@/components/admin-categories-section";
 import { AdminMenuSection } from "@/components/admin-menu-section";
 import { AdminTablesSection } from "@/components/admin-tables-section";
@@ -96,13 +97,6 @@ async function fetchAdminData(): Promise<AdminData> {
   return result;
 }
 
-function formatRupees(amount: number, decimals = false) {
-  return `Rs. ${amount.toLocaleString("en-PK", {
-    minimumFractionDigits: decimals ? 2 : 0,
-    maximumFractionDigits: decimals ? 2 : 0,
-  })}`;
-}
-
 export function AdminBoard({ initialData }: { initialData: AdminData }) {
   const [data, setData] = useState(initialData);
   const [refreshError, setRefreshError] = useState<string | null>(null);
@@ -120,38 +114,58 @@ export function AdminBoard({ initialData }: { initialData: AdminData }) {
   }
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-6xl space-y-8 px-4 py-6">
-      <header className="border-b border-black pb-4">
-        <h1 className="text-2xl font-semibold">Noshistan Admin</h1>
+    <main className="mx-auto min-h-screen w-full max-w-7xl space-y-12 px-4 py-6 sm:px-6 sm:py-8">
+      <header className="border-b border-border-warm pb-5">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-saffron-deep">
+          Operations Control · {data.menuItems.length} Dishes ·{" "}
+          {data.tables.length} Tables
+        </p>
+        <h1 className="mt-1 font-serif text-4xl font-semibold tracking-tight text-charcoal sm:text-5xl">
+          Admin <em className="italic font-medium text-saffron">Studio.</em>
+        </h1>
       </header>
 
       {refreshError && (
-        <p role="alert" className="border border-black p-3 text-sm">
+        <p role="alert" className="rounded-2xl bg-saffron-soft px-4 py-3 text-sm text-charcoal">
           {refreshError}
         </p>
       )}
 
+      {/* Stat Cards */}
       <section aria-labelledby="admin-summary-heading">
-        <h2 id="admin-summary-heading" className="mb-4 text-xl font-semibold">
+        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-saffron-deep">
+          01 / Today at a glance
+        </p>
+        <h2 id="admin-summary-heading" className="sr-only">
           Today at a glance
         </h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <article className="border border-black p-3">
-            <h3 className="text-sm">Orders today</h3>
-            <p className="mt-1 text-lg font-semibold">
-              {data.summary.orderCount}
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          <article className="rounded-3xl bg-charcoal p-6 text-cream shadow-warm">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-saffron">
+              Sales Today
+            </h3>
+            <p className="mt-2 font-serif text-4xl font-bold sm:text-5xl">
+              <AnimatedCounter value={data.summary.salesTotal} prefix="Rs. " />
             </p>
           </article>
-          <article className="border border-black p-3">
-            <h3 className="text-sm">Sales today</h3>
-            <p className="mt-1 text-lg font-semibold">
-              {formatRupees(data.summary.salesTotal)}
+          <article className="rounded-3xl border border-border-warm bg-cream-card p-6 shadow-warm-sm">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+              Orders Today
+            </h3>
+            <p className="mt-2 font-serif text-4xl font-bold text-charcoal sm:text-5xl">
+              <AnimatedCounter value={data.summary.orderCount} />
             </p>
           </article>
-          <article className="border border-black p-3">
-            <h3 className="text-sm">Average order value (paid)</h3>
-            <p className="mt-1 text-lg font-semibold">
-              {formatRupees(data.summary.averageOrderValue, true)}
+          <article className="rounded-3xl border border-border-warm bg-cream-card p-6 shadow-warm-sm">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+              Avg Order (Paid)
+            </h3>
+            <p className="mt-2 font-serif text-4xl font-bold text-charcoal sm:text-5xl">
+              <AnimatedCounter
+                value={data.summary.averageOrderValue}
+                prefix="Rs. "
+                decimals={0}
+              />
             </p>
           </article>
         </div>

@@ -42,6 +42,7 @@ export type OrderItemMinAggregateOutputType = {
   menuItemId: string | null
   quantity: number | null
   priceAtOrder: number | null
+  portion: string | null
   note: string | null
 }
 
@@ -51,6 +52,7 @@ export type OrderItemMaxAggregateOutputType = {
   menuItemId: string | null
   quantity: number | null
   priceAtOrder: number | null
+  portion: string | null
   note: string | null
 }
 
@@ -60,6 +62,8 @@ export type OrderItemCountAggregateOutputType = {
   menuItemId: number
   quantity: number
   priceAtOrder: number
+  portion: number
+  addons: number
   note: number
   _all: number
 }
@@ -81,6 +85,7 @@ export type OrderItemMinAggregateInputType = {
   menuItemId?: true
   quantity?: true
   priceAtOrder?: true
+  portion?: true
   note?: true
 }
 
@@ -90,6 +95,7 @@ export type OrderItemMaxAggregateInputType = {
   menuItemId?: true
   quantity?: true
   priceAtOrder?: true
+  portion?: true
   note?: true
 }
 
@@ -99,6 +105,8 @@ export type OrderItemCountAggregateInputType = {
   menuItemId?: true
   quantity?: true
   priceAtOrder?: true
+  portion?: true
+  addons?: true
   note?: true
   _all?: true
 }
@@ -195,6 +203,8 @@ export type OrderItemGroupByOutputType = {
   menuItemId: string
   quantity: number
   priceAtOrder: number
+  portion: string | null
+  addons: runtime.JsonValue | null
   note: string | null
   _count: OrderItemCountAggregateOutputType | null
   _avg: OrderItemAvgAggregateOutputType | null
@@ -227,6 +237,8 @@ export type OrderItemWhereInput = {
   menuItemId?: Prisma.StringFilter<"OrderItem"> | string
   quantity?: Prisma.IntFilter<"OrderItem"> | number
   priceAtOrder?: Prisma.IntFilter<"OrderItem"> | number
+  portion?: Prisma.StringNullableFilter<"OrderItem"> | string | null
+  addons?: Prisma.JsonNullableFilter<"OrderItem">
   note?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
   menuItem?: Prisma.XOR<Prisma.MenuItemScalarRelationFilter, Prisma.MenuItemWhereInput>
@@ -238,6 +250,8 @@ export type OrderItemOrderByWithRelationInput = {
   menuItemId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   priceAtOrder?: Prisma.SortOrder
+  portion?: Prisma.SortOrderInput | Prisma.SortOrder
+  addons?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   order?: Prisma.OrderOrderByWithRelationInput
   menuItem?: Prisma.MenuItemOrderByWithRelationInput
@@ -252,6 +266,8 @@ export type OrderItemWhereUniqueInput = Prisma.AtLeast<{
   menuItemId?: Prisma.StringFilter<"OrderItem"> | string
   quantity?: Prisma.IntFilter<"OrderItem"> | number
   priceAtOrder?: Prisma.IntFilter<"OrderItem"> | number
+  portion?: Prisma.StringNullableFilter<"OrderItem"> | string | null
+  addons?: Prisma.JsonNullableFilter<"OrderItem">
   note?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
   menuItem?: Prisma.XOR<Prisma.MenuItemScalarRelationFilter, Prisma.MenuItemWhereInput>
@@ -263,6 +279,8 @@ export type OrderItemOrderByWithAggregationInput = {
   menuItemId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   priceAtOrder?: Prisma.SortOrder
+  portion?: Prisma.SortOrderInput | Prisma.SortOrder
+  addons?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.OrderItemCountOrderByAggregateInput
   _avg?: Prisma.OrderItemAvgOrderByAggregateInput
@@ -280,6 +298,8 @@ export type OrderItemScalarWhereWithAggregatesInput = {
   menuItemId?: Prisma.StringWithAggregatesFilter<"OrderItem"> | string
   quantity?: Prisma.IntWithAggregatesFilter<"OrderItem"> | number
   priceAtOrder?: Prisma.IntWithAggregatesFilter<"OrderItem"> | number
+  portion?: Prisma.StringNullableWithAggregatesFilter<"OrderItem"> | string | null
+  addons?: Prisma.JsonNullableWithAggregatesFilter<"OrderItem">
   note?: Prisma.StringNullableWithAggregatesFilter<"OrderItem"> | string | null
 }
 
@@ -287,6 +307,8 @@ export type OrderItemCreateInput = {
   id?: string
   quantity: number
   priceAtOrder: number
+  portion?: string | null
+  addons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   note?: string | null
   order: Prisma.OrderCreateNestedOneWithoutItemsInput
   menuItem: Prisma.MenuItemCreateNestedOneWithoutOrderItemsInput
@@ -298,6 +320,8 @@ export type OrderItemUncheckedCreateInput = {
   menuItemId: string
   quantity: number
   priceAtOrder: number
+  portion?: string | null
+  addons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   note?: string | null
 }
 
@@ -305,6 +329,8 @@ export type OrderItemUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceAtOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  portion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   order?: Prisma.OrderUpdateOneRequiredWithoutItemsNestedInput
   menuItem?: Prisma.MenuItemUpdateOneRequiredWithoutOrderItemsNestedInput
@@ -316,6 +342,8 @@ export type OrderItemUncheckedUpdateInput = {
   menuItemId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceAtOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  portion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -325,6 +353,8 @@ export type OrderItemCreateManyInput = {
   menuItemId: string
   quantity: number
   priceAtOrder: number
+  portion?: string | null
+  addons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   note?: string | null
 }
 
@@ -332,6 +362,8 @@ export type OrderItemUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceAtOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  portion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -341,6 +373,8 @@ export type OrderItemUncheckedUpdateManyInput = {
   menuItemId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceAtOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  portion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -360,6 +394,8 @@ export type OrderItemCountOrderByAggregateInput = {
   menuItemId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   priceAtOrder?: Prisma.SortOrder
+  portion?: Prisma.SortOrder
+  addons?: Prisma.SortOrder
   note?: Prisma.SortOrder
 }
 
@@ -374,6 +410,7 @@ export type OrderItemMaxOrderByAggregateInput = {
   menuItemId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   priceAtOrder?: Prisma.SortOrder
+  portion?: Prisma.SortOrder
   note?: Prisma.SortOrder
 }
 
@@ -383,6 +420,7 @@ export type OrderItemMinOrderByAggregateInput = {
   menuItemId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   priceAtOrder?: Prisma.SortOrder
+  portion?: Prisma.SortOrder
   note?: Prisma.SortOrder
 }
 
@@ -479,6 +517,8 @@ export type OrderItemCreateWithoutMenuItemInput = {
   id?: string
   quantity: number
   priceAtOrder: number
+  portion?: string | null
+  addons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   note?: string | null
   order: Prisma.OrderCreateNestedOneWithoutItemsInput
 }
@@ -488,6 +528,8 @@ export type OrderItemUncheckedCreateWithoutMenuItemInput = {
   orderId: string
   quantity: number
   priceAtOrder: number
+  portion?: string | null
+  addons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   note?: string | null
 }
 
@@ -526,6 +568,8 @@ export type OrderItemScalarWhereInput = {
   menuItemId?: Prisma.StringFilter<"OrderItem"> | string
   quantity?: Prisma.IntFilter<"OrderItem"> | number
   priceAtOrder?: Prisma.IntFilter<"OrderItem"> | number
+  portion?: Prisma.StringNullableFilter<"OrderItem"> | string | null
+  addons?: Prisma.JsonNullableFilter<"OrderItem">
   note?: Prisma.StringNullableFilter<"OrderItem"> | string | null
 }
 
@@ -533,6 +577,8 @@ export type OrderItemCreateWithoutOrderInput = {
   id?: string
   quantity: number
   priceAtOrder: number
+  portion?: string | null
+  addons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   note?: string | null
   menuItem: Prisma.MenuItemCreateNestedOneWithoutOrderItemsInput
 }
@@ -542,6 +588,8 @@ export type OrderItemUncheckedCreateWithoutOrderInput = {
   menuItemId: string
   quantity: number
   priceAtOrder: number
+  portion?: string | null
+  addons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   note?: string | null
 }
 
@@ -576,6 +624,8 @@ export type OrderItemCreateManyMenuItemInput = {
   orderId: string
   quantity: number
   priceAtOrder: number
+  portion?: string | null
+  addons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   note?: string | null
 }
 
@@ -583,6 +633,8 @@ export type OrderItemUpdateWithoutMenuItemInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceAtOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  portion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   order?: Prisma.OrderUpdateOneRequiredWithoutItemsNestedInput
 }
@@ -592,6 +644,8 @@ export type OrderItemUncheckedUpdateWithoutMenuItemInput = {
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceAtOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  portion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -600,6 +654,8 @@ export type OrderItemUncheckedUpdateManyWithoutMenuItemInput = {
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceAtOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  portion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -608,6 +664,8 @@ export type OrderItemCreateManyOrderInput = {
   menuItemId: string
   quantity: number
   priceAtOrder: number
+  portion?: string | null
+  addons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   note?: string | null
 }
 
@@ -615,6 +673,8 @@ export type OrderItemUpdateWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceAtOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  portion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   menuItem?: Prisma.MenuItemUpdateOneRequiredWithoutOrderItemsNestedInput
 }
@@ -624,6 +684,8 @@ export type OrderItemUncheckedUpdateWithoutOrderInput = {
   menuItemId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceAtOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  portion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -632,6 +694,8 @@ export type OrderItemUncheckedUpdateManyWithoutOrderInput = {
   menuItemId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceAtOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  portion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addons?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -643,6 +707,8 @@ export type OrderItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   menuItemId?: boolean
   quantity?: boolean
   priceAtOrder?: boolean
+  portion?: boolean
+  addons?: boolean
   note?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   menuItem?: boolean | Prisma.MenuItemDefaultArgs<ExtArgs>
@@ -654,6 +720,8 @@ export type OrderItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   menuItemId?: boolean
   quantity?: boolean
   priceAtOrder?: boolean
+  portion?: boolean
+  addons?: boolean
   note?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   menuItem?: boolean | Prisma.MenuItemDefaultArgs<ExtArgs>
@@ -665,6 +733,8 @@ export type OrderItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   menuItemId?: boolean
   quantity?: boolean
   priceAtOrder?: boolean
+  portion?: boolean
+  addons?: boolean
   note?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   menuItem?: boolean | Prisma.MenuItemDefaultArgs<ExtArgs>
@@ -676,10 +746,12 @@ export type OrderItemSelectScalar = {
   menuItemId?: boolean
   quantity?: boolean
   priceAtOrder?: boolean
+  portion?: boolean
+  addons?: boolean
   note?: boolean
 }
 
-export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "menuItemId" | "quantity" | "priceAtOrder" | "note", ExtArgs["result"]["orderItem"]>
+export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "menuItemId" | "quantity" | "priceAtOrder" | "portion" | "addons" | "note", ExtArgs["result"]["orderItem"]>
 export type OrderItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   menuItem?: boolean | Prisma.MenuItemDefaultArgs<ExtArgs>
@@ -705,6 +777,8 @@ export type $OrderItemPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     menuItemId: string
     quantity: number
     priceAtOrder: number
+    portion: string | null
+    addons: runtime.JsonValue | null
     note: string | null
   }, ExtArgs["result"]["orderItem"]>
   composites: {}
@@ -1136,6 +1210,8 @@ export interface OrderItemFieldRefs {
   readonly menuItemId: Prisma.FieldRef<"OrderItem", 'String'>
   readonly quantity: Prisma.FieldRef<"OrderItem", 'Int'>
   readonly priceAtOrder: Prisma.FieldRef<"OrderItem", 'Int'>
+  readonly portion: Prisma.FieldRef<"OrderItem", 'String'>
+  readonly addons: Prisma.FieldRef<"OrderItem", 'Json'>
   readonly note: Prisma.FieldRef<"OrderItem", 'String'>
 }
     

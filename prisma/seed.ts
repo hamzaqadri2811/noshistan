@@ -13,97 +13,349 @@ if (!connectionString) {
 const pool = new Pool({ connectionString });
 const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
 
-const categorySeeds = [
+type SeedItem = {
+  name: string;
+  description: string;
+  price: number;
+  imageUrl: string;
+  isFeatured?: boolean;
+  spiceLevel?: number;
+};
+
+type SeedCategory = {
+  name: string;
+  sortOrder: number;
+  items: SeedItem[];
+};
+
+const categorySeeds: SeedCategory[] = [
   {
-    name: "Burgers",
+    name: "Biryani",
     sortOrder: 1,
     items: [
-      { name: "Burns Road Smash Burger", description: "Double beef patty, cheddar, onion, and house sauce.", price: 950 },
-      { name: "Gulshan Zinger", description: "Crispy chicken fillet, lettuce, and spicy mayo.", price: 750 },
-      { name: "Clifton BBQ Chicken Burger", description: "Grilled chicken, smoky BBQ sauce, and pickles.", price: 850 },
+      {
+        name: "Karachi Chicken Biryani",
+        description:
+          "Long-grain aged basmati layered with spiced chicken, saffron milk, golden fried onions, and cooling mint.",
+        price: 650,
+        imageUrl: "/images/biryani-chicken.jpg",
+        isFeatured: true,
+        spiceLevel: 2,
+      },
+      {
+        name: "Sindhi Mutton Biryani",
+        description:
+          "Slow-braised mutton dum biryani with spiced potatoes, dried aloo bukhara plums, and fiery Karachi masala.",
+        price: 980,
+        imageUrl: "/images/biryani-mutton.jpg",
+        isFeatured: true,
+        spiceLevel: 3,
+      },
+      {
+        name: "Beef Yakhni Pulao",
+        description:
+          "Fragrant bone-broth basmati rice studded with melt-in-mouth beef, whole spices, and caramelized onion.",
+        price: 820,
+        imageUrl: "/images/biryani-pulao.jpg",
+        spiceLevel: 1,
+      },
+      {
+        name: "Zafrani Paneer Biryani",
+        description:
+          "Charred cottage cheese cubes folded into saffron-tinted rice with toasted cashews and fresh herbs.",
+        price: 680,
+        imageUrl: "/images/biryani-paneer.jpg",
+        spiceLevel: 1,
+      },
     ],
   },
   {
-    name: "Desi",
+    name: "Karahi",
     sortOrder: 2,
     items: [
-      { name: "Karachi Chicken Biryani", description: "Spiced basmati rice with tender chicken and raita.", price: 650 },
-      { name: "Burns Road Beef Nihari", description: "Slow-cooked beef nihari served with naan.", price: 900 },
-      { name: "Malai Boti Paratha Roll", description: "Creamy grilled chicken boti wrapped in a flaky paratha.", price: 550 },
+      {
+        name: "Shinwari Mutton Karahi",
+        description:
+          "Seared hot in a hammered iron wok with vine tomatoes, black pepper, green chillies, and fresh ginger.",
+        price: 2450,
+        imageUrl: "/images/karahi-mutton.jpg",
+        isFeatured: true,
+        spiceLevel: 2,
+      },
+      {
+        name: "Butter Chicken Handi",
+        description:
+          "Smoky tandoori chicken simmered in velvety tomato, cultured butter, cream, and toasted kasuri methi.",
+        price: 1450,
+        imageUrl: "/images/karahi-butter-chicken.jpg",
+        isFeatured: true,
+        spiceLevel: 1,
+      },
+      {
+        name: "Peshawari Charsi Karahi",
+        description:
+          "Blistered free-range chicken tossed with whole green chillies, crushed garlic, and charred tomatoes.",
+        price: 1650,
+        imageUrl: "/images/karahi-chicken.jpg",
+        spiceLevel: 3,
+      },
+      {
+        name: "Smoked Beef Nihari",
+        description:
+          "Overnight slow-cooked beef shank in spiced marrow gravy finished with ginger matchsticks, lime, and coriander.",
+        price: 950,
+        imageUrl: "/images/karahi-nihari.jpg",
+        spiceLevel: 2,
+      },
     ],
   },
   {
-    name: "Pizza",
+    name: "BBQ",
     sortOrder: 3,
     items: [
-      { name: "Defence Fajita Pizza", description: "Chicken fajita, capsicum, onion, and mozzarella.", price: 1250 },
-      { name: "Karachi Tikka Pizza", description: "Chicken tikka, green chilli, and a tangy tomato base.", price: 1200 },
-      { name: "Sea View Margherita", description: "Mozzarella, tomato, and fresh basil.", price: 1000 },
+      {
+        name: "Charcoal Seekh Kebab",
+        description:
+          "Hand-minced spiced beef skewers seared over glowing embers, glazed with butter and served with mint chutney.",
+        price: 790,
+        imageUrl: "/images/bbq-seekh.jpg",
+        isFeatured: true,
+        spiceLevel: 2,
+      },
+      {
+        name: "Malai Boti Skewers",
+        description:
+          "Velvety cream-and-cardamom marinated chicken bites char-grilled till tender and lightly blistered.",
+        price: 850,
+        imageUrl: "/images/bbq-malai-boti.jpg",
+        spiceLevel: 0,
+      },
+      {
+        name: "Charcoal Roasted Chicken",
+        description:
+          "Whole spiced chicken slow-roasted in cast iron with green herbs, fiery chilli glaze, and warm jus.",
+        price: 1180,
+        imageUrl: "/images/bbq-tikka.jpg",
+        spiceLevel: 2,
+      },
+      {
+        name: "Chapli Kebab Trio",
+        description:
+          "Crisp Peshawari flat beef patties studded with crushed coriander, pomegranate seeds, and charred tomato.",
+        price: 720,
+        imageUrl: "/images/bbq-chapli.jpg",
+        spiceLevel: 2,
+      },
+    ],
+  },
+  {
+    name: "Breads",
+    sortOrder: 4,
+    items: [
+      {
+        name: "Garlic Butter Naan",
+        description:
+          "Blistered clay-oven naan brushed generously with roasted garlic butter and fresh chopped coriander.",
+        price: 140,
+        imageUrl: "/images/bread-garlic-naan.jpg",
+        spiceLevel: 0,
+      },
+      {
+        name: "Roghni Naan",
+        description:
+          "Fluffy traditional tandoori bread glazed with warm ghee and dusted with toasted white sesame seeds.",
+        price: 120,
+        imageUrl: "/images/bread-roghni-naan.jpg",
+        spiceLevel: 0,
+      },
+      {
+        name: "Flaky Laccha Paratha",
+        description:
+          "Golden spiral-layered whole wheat griddle bread — shatteringly crisp outside and cloud-soft inside.",
+        price: 150,
+        imageUrl: "/images/bread-paratha.jpg",
+        spiceLevel: 0,
+      },
     ],
   },
   {
     name: "Drinks",
-    sortOrder: 4,
+    sortOrder: 5,
     items: [
-      { name: "Lyari Mint Lemonade", description: "Fresh lemon, mint, and a hint of black salt.", price: 250 },
-      { name: "Mango Lassi", description: "Chilled yogurt blended with sweet mango.", price: 350 },
-      { name: "Cold Coffee", description: "Iced coffee blended with milk.", price: 400 },
+      {
+        name: "Mint Margarita",
+        description:
+          "Icy crushed garden mint, fresh key lime, black salt, and sparkling soda served tall over crushed ice.",
+        price: 320,
+        imageUrl: "/images/drink-mint-margarita.jpg",
+        isFeatured: true,
+        spiceLevel: 0,
+      },
+      {
+        name: "Alphonso Mango Lassi",
+        description:
+          "Thick chilled yogurt whipped with ripe golden mango pulp and a fragrant whisper of green cardamom.",
+        price: 390,
+        imageUrl: "/images/drink-mango-lassi.jpg",
+        spiceLevel: 0,
+      },
+      {
+        name: "Kashmiri Pink Chai",
+        description:
+          "Velvety rose-hued noon chai crowned with crushed green pistachios and toasted slivered almonds.",
+        price: 340,
+        imageUrl: "/images/drink-kashmiri-chai.jpg",
+        spiceLevel: 0,
+      },
+    ],
+  },
+  {
+    name: "Desserts",
+    sortOrder: 6,
+    items: [
+      {
+        name: "Saffron Pistachio Baklava",
+        description:
+          "Crisp golden pastry layers drenched in saffron-rose syrup and generously packed with crushed green pistachios.",
+        price: 450,
+        imageUrl: "/images/dessert-shahi-tukray.jpg",
+        isFeatured: true,
+        spiceLevel: 0,
+      },
+      {
+        name: "Warm Gulab Jamun",
+        description:
+          "Golden caramelized khoya dumplings bathed in warm rose-cardamom syrup with crushed almonds.",
+        price: 360,
+        imageUrl: "/images/dessert-gulab-jamun.jpg",
+        spiceLevel: 0,
+      },
     ],
   },
 ];
 
 async function main() {
   const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  if (!adminEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail)) {
-    throw new Error("Set a valid ADMIN_EMAIL before seeding the admin staff account.");
+  if (adminEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail)) {
+    await prisma.staff.upsert({
+      where: { email: adminEmail },
+      create: {
+        email: adminEmail,
+        name: process.env.ADMIN_NAME?.trim() || adminEmail.split("@")[0],
+        role: "ADMIN",
+      },
+      update: {
+        name: process.env.ADMIN_NAME?.trim() || adminEmail.split("@")[0],
+        role: "ADMIN",
+      },
+    });
+    console.log(`Synced admin staff account: ${adminEmail}`);
+  } else {
+    const existingStaffCount = await prisma.staff.count();
+    console.log(`ADMIN_EMAIL not set; preserving ${existingStaffCount} existing staff account(s).`);
   }
 
-  await prisma.staff.upsert({
-    where: { email: adminEmail },
-    create: {
-      email: adminEmail,
-      name: process.env.ADMIN_NAME?.trim() || adminEmail.split("@")[0],
-      role: "ADMIN",
-    },
-    update: {
-      name: process.env.ADMIN_NAME?.trim() || adminEmail.split("@")[0],
-      role: "ADMIN",
-    },
-  });
+  // Upsert demo categories and rich 20-item menu
+  const seededCategoryIds = new Set<string>();
+  const seededItemIds = new Set<string>();
 
   for (const categorySeed of categorySeeds) {
-    const existingCategory = await prisma.category.findFirst({
+    let category = await prisma.category.findFirst({
       where: { name: categorySeed.name },
     });
-    const category =
-      existingCategory ??
-      (await prisma.category.create({
+
+    if (!category) {
+      category = await prisma.category.create({
         data: {
           name: categorySeed.name,
           sortOrder: categorySeed.sortOrder,
         },
-      }));
+      });
+    } else if (category.sortOrder !== categorySeed.sortOrder) {
+      category = await prisma.category.update({
+        where: { id: category.id },
+        data: { sortOrder: categorySeed.sortOrder },
+      });
+    }
+    seededCategoryIds.add(category.id);
 
     for (const item of categorySeed.items) {
       const existingItem = await prisma.menuItem.findFirst({
-        where: { name: item.name, categoryId: category.id },
+        where: { name: item.name },
       });
+
       if (!existingItem) {
-        await prisma.menuItem.create({
-          data: { ...item, categoryId: category.id },
+        const created = await prisma.menuItem.create({
+          data: {
+            name: item.name,
+            description: item.description,
+            price: item.price,
+            imageUrl: item.imageUrl,
+            isAvailable: true,
+            isFeatured: item.isFeatured ?? false,
+            spiceLevel: item.spiceLevel ?? 0,
+            categoryId: category.id,
+          },
         });
+        seededItemIds.add(created.id);
+      } else {
+        const updated = await prisma.menuItem.update({
+          where: { id: existingItem.id },
+          data: {
+            description: item.description,
+            price: item.price,
+            imageUrl: item.imageUrl,
+            isAvailable: true,
+            isFeatured: item.isFeatured ?? false,
+            spiceLevel: item.spiceLevel ?? 0,
+            categoryId: category.id,
+          },
+        });
+        seededItemIds.add(updated.id);
       }
     }
   }
 
-  for (let number = 1; number <= 6; number += 1) {
-    const existingTable = await prisma.table.findUnique({ where: { number } });
-    if (!existingTable) {
-      await prisma.table.create({
-        data: { number, name: `Table ${number}` },
+  // Hide legacy old demo items (e.g. "test fries", old burgers/pizza) without breaking historical OrderItem FKs
+  const legacyItems = await prisma.menuItem.findMany({
+    where: { id: { notIn: [...seededItemIds] } },
+    select: { id: true, name: true },
+  });
+  for (const legacy of legacyItems) {
+    try {
+      await prisma.menuItem.delete({ where: { id: legacy.id } });
+      console.log(`Removed legacy item: ${legacy.name}`);
+    } catch {
+      await prisma.menuItem.update({
+        where: { id: legacy.id },
+        data: { isAvailable: false, isFeatured: false },
       });
+      console.log(`Marked legacy item with order history unavailable: ${legacy.name}`);
     }
   }
+
+  // Remove empty legacy categories (Burgers, Pizza, Desi) if no items remain
+  const legacyCategories = await prisma.category.findMany({
+    where: { id: { notIn: [...seededCategoryIds] } },
+    select: { id: true, name: true, _count: { select: { menuItems: true } } },
+  });
+  for (const cat of legacyCategories) {
+    if (cat._count.menuItems === 0) {
+      await prisma.category.delete({ where: { id: cat.id } });
+      console.log(`Removed empty legacy category: ${cat.name}`);
+    }
+  }
+
+  // Ensure 6 active tables
+  for (let number = 1; number <= 6; number += 1) {
+    await prisma.table.upsert({
+      where: { number },
+      create: { number, name: `Table ${number}`, isActive: true },
+      update: { isActive: true },
+    });
+  }
+
+  console.log(`Seed complete: ${seededCategoryIds.size} categories, ${seededItemIds.size} active items, 6 tables.`);
 }
 
 main()

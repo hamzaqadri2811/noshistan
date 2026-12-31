@@ -1,8 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import {
+  ChefHat,
+  Clock,
+  Flame,
+  Radio,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { advanceOrderStatus } from "@/app/kitchen/actions";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
+import { formatPKR, parseOrderAddons } from "@/lib/plate-builder";
 import type { KitchenOrder } from "@/lib/kitchen-types";
 
 type RealtimeStatus = "connecting" | "connected" | "disconnected" | "unconfigured";
@@ -47,20 +56,21 @@ function isKitchenOrderList(value: unknown): value is KitchenOrder[] {
   return Array.isArray(value) && value.every(isKitchenOrder);
 }
 
-function formatTimeSince(createdAt: string) {
+function formatTimeSince(createdAt: string, nowMs: number) {
   const minutes = Math.max(
     0,
-    Math.floor((Date.now() - new Date(createdAt).getTime()) / 60_000),
+    Math.floor((nowMs - new Date(createdAt).getTime()) / 60_000),
   );
 
   if (minutes === 0) {
     return "Just now";
   }
   if (minutes < 60) {
-    return `${minutes} min ago`;
+    return `${minutes}m ago`;
   }
   const hours = Math.floor(minutes / 60);
-  return `${hours} ${hours === 1 ? "hr" : "hrs"} ago`;
+  const rem = minutes % 60;
+  return `${hours}h ${rem}m`;
 }
 
 function playOrderBeep(audioContext: AudioContext | null) {
@@ -95,10 +105,10 @@ export function KitchenBoard({
   initialOrders: KitchenOrder[];
 }) {
   const [orders, setOrders] = useState(initialOrders);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [refreshError, setRefreshError] = useState<string | null>(null);
-  const [realtimeStatus, setRealtimeStatus] = useState<RealtimeStatus>(
-    "connecting",
-  );
+  const [realtimeStatus, setRealtimeStatus] =
+    useState<RealtimeStatus>("connecting");
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [soundError, setSoundError] = useState<string | null>(null);
   const [pendingOrderIds, setPendingOrderIds] = useState<string[]>([]);
@@ -107,6 +117,11 @@ export function KitchenBoard({
   const seenOrderIdsRef = useRef(new Set(initialOrders.map((order) => order.id)));
   const soundEnabledRef = useRef(false);
   const audioContextRef = useRef<AudioContext | null>(null);
+
+  useEffect(() => {
+    const clock = window.setInterval(() => setNowMs(Date.now()), 15_000);
+    return () => window.clearInterval(clock);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -277,108 +292,208 @@ export function KitchenBoard({
     }
   }
 
-  const realtimeMessage =
-    realtimeStatus === "connected"
-      ? "Realtime connected; polling every 15 seconds."
-      : realtimeStatus === "connecting"
-        ? "Connecting to Realtime; polling every 15 seconds."
-        : realtimeStatus === "unconfigured"
-          ? "Realtime is not configured; polling every 15 seconds."
-          : "Realtime disconnected; polling every 15 seconds.";
+  const newCount = orders.filter((order) => order.status === "NEW").length;
+  const prepCount = orders.filter((order) => order.status === "PREPARING").length;
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-5xl px-4 py-6">
-      <header className="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-black pb-4">
+    <main className="mx-auto min-h-screen w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-border-warm pb-5">
         <div>
-          <h1 className="text-2xl font-semibold">Noshistan Kitchen</h1>
-          <p className="mt-1 text-sm" role="status" aria-live="polite">
-            {realtimeMessage}
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-saffron-deep">
+            Live Pass · {newCount} New · {prepCount} Preparing
+          </p>
+          <h1 className="mt-1 font-serif text-4xl font-semibold tracking-tight text-charcoal sm:text-5xl">
+            Kitchen <em className="italic font-medium text-saffron">Queue.</em>
+          </h1>
+          <p
+            className="mt-2 inline-flex items-center gap-2 text-xs font-medium text-ink-muted"
+            role="status"
+            aria-live="polite"
+          >
+            <Radio
+              className={`h-3.5 w-3.5 ${
+                realtimeStatus === "connected"
+                  ? "text-status-ready"
+                  : "text-saffron"
+              }`}
+              aria-hidden="true"
+            />
+            {realtimeStatus === "connected"
+              ? "Realtime live"
+              : realtimeStatus === "connecting"
+                ? "Connecting realtime..."
+                : "Polling every 15s"}
           </p>
         </div>
+
         <button
           type="button"
           aria-pressed={soundEnabled}
           onClick={toggleSound}
-          className="border border-black px-3 py-2"
+          className={`inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 text-xs font-bold uppercase tracking-[0.14em] transition-colors ${
+            soundEnabled
+              ? "bg-saffron text-charcoal shadow-warm-sm"
+              : "border border-border-warm bg-cream-card text-charcoal hover:border-charcoal"
+          }`}
         >
-          Sound on/off: {soundEnabled ? "On" : "Off"}
+          {soundEnabled ? (
+            <Volume2 className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <VolumeX className="h-4 w-4" aria-hidden="true" />
+          )}
+          <span>Alerts: {soundEnabled ? "On" : "Off"}</span>
         </button>
       </header>
 
       {soundError && (
-        <p role="alert" className="mb-4 border border-black p-3 text-sm">
+        <p
+          role="alert"
+          className="mb-4 rounded-2xl border border-status-new/30 bg-status-new-bg px-4 py-3 text-sm font-medium text-status-new"
+        >
           {soundError}
         </p>
       )}
       {refreshError && (
-        <p role="alert" className="mb-4 border border-black p-3 text-sm">
+        <p
+          role="alert"
+          className="mb-4 rounded-2xl border border-saffron/40 bg-saffron-soft px-4 py-3 text-sm font-medium text-charcoal"
+        >
           {refreshError}
         </p>
       )}
 
       {orders.length === 0 ? (
-        <p>No orders right now</p>
+        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border-warm bg-cream-card px-6 py-20 text-center shadow-warm-sm">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-cream-soft text-saffron-deep">
+            <ChefHat className="h-8 w-8" aria-hidden="true" />
+          </span>
+          <h2 className="mt-5 font-serif text-3xl font-semibold text-charcoal">
+            All caught up.
+          </h2>
+          <p className="mt-2 max-w-sm text-sm text-ink-muted">
+            No active tickets in the pass right now. New table orders will chime
+            in here automatically.
+          </p>
+        </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {orders.map((order) => {
             const isPending = pendingOrderIds.includes(order.id);
+            const isNew = order.status === "NEW";
+            const shortId = order.id.slice(-5).toUpperCase();
+
             return (
               <article
                 key={order.id}
-                className="space-y-4 border border-black p-4"
+                className={`flex flex-col justify-between overflow-hidden rounded-3xl border border-border-warm border-l-[6px] bg-cream-card p-5 shadow-warm-sm ${
+                  isNew ? "border-l-status-new" : "border-l-saffron"
+                }`}
               >
-                <header className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h2 className="break-all text-sm font-medium">
-                      Order #{order.id}
-                    </h2>
-                    {order.customerName && (
-                      <p className="mt-1">{order.customerName}</p>
-                    )}
-                    <p className="mt-1 text-sm">
-                      {formatTimeSince(order.createdAt)}
-                    </p>
-                  </div>
-                  <p className="shrink-0 text-3xl font-semibold">
-                    Table {order.tableNumber}
-                  </p>
-                </header>
-
-                <ul className="space-y-2 border-y border-gray-400 py-3">
-                  {order.items.map((item) => (
-                    <li key={item.id}>
-                      <p>
-                        {item.quantity} × {item.name}
+                <div>
+                  <header className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] ${
+                          isNew
+                            ? "bg-status-new-bg text-status-new"
+                            : "bg-status-prep-bg text-status-prep"
+                        }`}
+                      >
+                        <Flame className="h-3 w-3" aria-hidden="true" />
+                        {isNew ? "New Ticket" : "Preparing"}
+                      </span>
+                      <p className="mt-2 text-xs font-medium text-ink-muted">
+                        #{shortId}
+                        {order.customerName ? ` · ${order.customerName}` : ""}
                       </p>
-                      {item.note && (
-                        <p className="ml-4 text-sm">Note: {item.note}</p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
+                      <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-charcoal">
+                        <Clock className="h-3.5 w-3.5 text-saffron-deep" aria-hidden="true" />
+                        {formatTimeSince(order.createdAt, nowMs)}
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                        Table
+                      </span>
+                      <span className="font-serif text-5xl font-bold leading-none text-charcoal">
+                        {order.tableNumber}
+                      </span>
+                    </div>
+                  </header>
 
-                <p className="flex justify-between font-medium">
-                  <span>Total</span>
-                  <span>Rs. {order.total}</span>
-                </p>
+                  <ul className="mt-4 space-y-3 border-y border-dashed border-border-warm py-4">
+                    {order.items.map((item) => {
+                      const addons = parseOrderAddons(item.addons);
+                      return (
+                        <li key={item.id}>
+                          <p className="text-base font-semibold leading-snug text-charcoal">
+                            <span className="mr-2 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-charcoal px-1.5 text-xs font-bold text-cream">
+                              {item.quantity}
+                            </span>
+                            {item.name}
+                          </p>
+                          {(item.portion || addons.length > 0) && (
+                            <div className="ml-8 mt-1.5 flex flex-wrap gap-1.5">
+                              {item.portion && (
+                                <span className="rounded-full bg-saffron-soft px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-saffron-deep">
+                                  {item.portion}
+                                </span>
+                              )}
+                              {addons.map((addon) => (
+                                <span
+                                  key={addon.id}
+                                  className="rounded-full bg-cream-soft px-2.5 py-0.5 text-[11px] font-medium text-charcoal"
+                                >
+                                  + {addon.name}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                          {item.note && (
+                            <p className="ml-8 mt-1.5 rounded-xl bg-saffron-soft/60 px-2.5 py-1 text-xs font-medium text-charcoal">
+                              Note: {item.note}
+                            </p>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
 
-                {actionErrors[order.id] && (
-                  <p role="alert" className="border border-black p-2 text-sm">
-                    {actionErrors[order.id]}
-                  </p>
-                )}
-                <button
-                  type="button"
-                  onClick={() => void changeOrderStatus(order.id)}
-                  disabled={isPending}
-                  className="w-full border border-black px-4 py-3 disabled:opacity-50"
-                >
-                  {isPending
-                    ? "Updating..."
-                    : order.status === "NEW"
-                      ? "Start Preparing"
-                      : "Mark Ready"}
-                </button>
+                <div className="mt-4 space-y-3">
+                  <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
+                    <span>Ticket total</span>
+                    <span className="font-serif text-lg font-bold tracking-normal text-charcoal">
+                      {formatPKR(order.total)}
+                    </span>
+                  </div>
+
+                  {actionErrors[order.id] && (
+                    <p
+                      role="alert"
+                      className="rounded-xl bg-status-new-bg px-3 py-2 text-xs font-medium text-status-new"
+                    >
+                      {actionErrors[order.id]}
+                    </p>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => void changeOrderStatus(order.id)}
+                    disabled={isPending}
+                    className={`min-h-[52px] w-full rounded-full text-sm font-bold uppercase tracking-[0.14em] transition-colors disabled:opacity-50 ${
+                      isNew
+                        ? "bg-charcoal text-cream hover:bg-saffron hover:text-charcoal"
+                        : "bg-saffron text-charcoal hover:bg-status-ready hover:text-cream"
+                    }`}
+                  >
+                    {isPending
+                      ? "Updating..."
+                      : isNew
+                        ? "Start Preparing"
+                        : "Mark Ready"}
+                  </button>
+                </div>
               </article>
             );
           })}

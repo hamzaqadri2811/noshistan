@@ -1,5 +1,6 @@
 import { OrderStatus } from "@/generated/prisma/enums";
 import { getKarachiDayRange } from "@/lib/karachi-day";
+import { parseOrderAddons } from "@/lib/plate-builder";
 import { getPrismaClient } from "@/lib/prisma";
 import type {
   CashierData,
@@ -14,6 +15,8 @@ type QueriedOrder = {
   items: {
     id: string;
     quantity: number;
+    portion: string | null;
+    addons: unknown;
     note: string | null;
     menuItem: { name: string };
   }[];
@@ -35,6 +38,8 @@ function toCashierOrder(order: QueriedOrder): CashierOrder {
       id: item.id,
       name: item.menuItem.name,
       quantity: item.quantity,
+      portion: item.portion,
+      addons: parseOrderAddons(item.addons),
       note: item.note,
     })),
   };
@@ -48,6 +53,8 @@ const orderSelect = {
     select: {
       id: true,
       quantity: true,
+      portion: true,
+      addons: true,
       note: true,
       menuItem: { select: { name: true } },
     },

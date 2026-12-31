@@ -28,10 +28,12 @@ export type AggregateMenuItem = {
 
 export type MenuItemAvgAggregateOutputType = {
   price: number | null
+  spiceLevel: number | null
 }
 
 export type MenuItemSumAggregateOutputType = {
   price: number | null
+  spiceLevel: number | null
 }
 
 export type MenuItemMinAggregateOutputType = {
@@ -41,6 +43,8 @@ export type MenuItemMinAggregateOutputType = {
   price: number | null
   imageUrl: string | null
   isAvailable: boolean | null
+  isFeatured: boolean | null
+  spiceLevel: number | null
   categoryId: string | null
 }
 
@@ -51,6 +55,8 @@ export type MenuItemMaxAggregateOutputType = {
   price: number | null
   imageUrl: string | null
   isAvailable: boolean | null
+  isFeatured: boolean | null
+  spiceLevel: number | null
   categoryId: string | null
 }
 
@@ -61,6 +67,8 @@ export type MenuItemCountAggregateOutputType = {
   price: number
   imageUrl: number
   isAvailable: number
+  isFeatured: number
+  spiceLevel: number
   categoryId: number
   _all: number
 }
@@ -68,10 +76,12 @@ export type MenuItemCountAggregateOutputType = {
 
 export type MenuItemAvgAggregateInputType = {
   price?: true
+  spiceLevel?: true
 }
 
 export type MenuItemSumAggregateInputType = {
   price?: true
+  spiceLevel?: true
 }
 
 export type MenuItemMinAggregateInputType = {
@@ -81,6 +91,8 @@ export type MenuItemMinAggregateInputType = {
   price?: true
   imageUrl?: true
   isAvailable?: true
+  isFeatured?: true
+  spiceLevel?: true
   categoryId?: true
 }
 
@@ -91,6 +103,8 @@ export type MenuItemMaxAggregateInputType = {
   price?: true
   imageUrl?: true
   isAvailable?: true
+  isFeatured?: true
+  spiceLevel?: true
   categoryId?: true
 }
 
@@ -101,6 +115,8 @@ export type MenuItemCountAggregateInputType = {
   price?: true
   imageUrl?: true
   isAvailable?: true
+  isFeatured?: true
+  spiceLevel?: true
   categoryId?: true
   _all?: true
 }
@@ -198,6 +214,8 @@ export type MenuItemGroupByOutputType = {
   price: number
   imageUrl: string | null
   isAvailable: boolean
+  isFeatured: boolean
+  spiceLevel: number
   categoryId: string
   _count: MenuItemCountAggregateOutputType | null
   _avg: MenuItemAvgAggregateOutputType | null
@@ -231,6 +249,8 @@ export type MenuItemWhereInput = {
   price?: Prisma.IntFilter<"MenuItem"> | number
   imageUrl?: Prisma.StringNullableFilter<"MenuItem"> | string | null
   isAvailable?: Prisma.BoolFilter<"MenuItem"> | boolean
+  isFeatured?: Prisma.BoolFilter<"MenuItem"> | boolean
+  spiceLevel?: Prisma.IntFilter<"MenuItem"> | number
   categoryId?: Prisma.StringFilter<"MenuItem"> | string
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   orderItems?: Prisma.OrderItemListRelationFilter
@@ -243,6 +263,8 @@ export type MenuItemOrderByWithRelationInput = {
   price?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   isAvailable?: Prisma.SortOrder
+  isFeatured?: Prisma.SortOrder
+  spiceLevel?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   category?: Prisma.CategoryOrderByWithRelationInput
   orderItems?: Prisma.OrderItemOrderByRelationAggregateInput
@@ -258,6 +280,8 @@ export type MenuItemWhereUniqueInput = Prisma.AtLeast<{
   price?: Prisma.IntFilter<"MenuItem"> | number
   imageUrl?: Prisma.StringNullableFilter<"MenuItem"> | string | null
   isAvailable?: Prisma.BoolFilter<"MenuItem"> | boolean
+  isFeatured?: Prisma.BoolFilter<"MenuItem"> | boolean
+  spiceLevel?: Prisma.IntFilter<"MenuItem"> | number
   categoryId?: Prisma.StringFilter<"MenuItem"> | string
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   orderItems?: Prisma.OrderItemListRelationFilter
@@ -270,6 +294,8 @@ export type MenuItemOrderByWithAggregationInput = {
   price?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   isAvailable?: Prisma.SortOrder
+  isFeatured?: Prisma.SortOrder
+  spiceLevel?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   _count?: Prisma.MenuItemCountOrderByAggregateInput
   _avg?: Prisma.MenuItemAvgOrderByAggregateInput
@@ -288,6 +314,8 @@ export type MenuItemScalarWhereWithAggregatesInput = {
   price?: Prisma.IntWithAggregatesFilter<"MenuItem"> | number
   imageUrl?: Prisma.StringNullableWithAggregatesFilter<"MenuItem"> | string | null
   isAvailable?: Prisma.BoolWithAggregatesFilter<"MenuItem"> | boolean
+  isFeatured?: Prisma.BoolWithAggregatesFilter<"MenuItem"> | boolean
+  spiceLevel?: Prisma.IntWithAggregatesFilter<"MenuItem"> | number
   categoryId?: Prisma.StringWithAggregatesFilter<"MenuItem"> | string
 }
 
@@ -298,6 +326,8 @@ export type MenuItemCreateInput = {
   price: number
   imageUrl?: string | null
   isAvailable?: boolean
+  isFeatured?: boolean
+  spiceLevel?: number
   category: Prisma.CategoryCreateNestedOneWithoutMenuItemsInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutMenuItemInput
 }
@@ -309,6 +339,8 @@ export type MenuItemUncheckedCreateInput = {
   price: number
   imageUrl?: string | null
   isAvailable?: boolean
+  isFeatured?: boolean
+  spiceLevel?: number
   categoryId: string
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutMenuItemInput
 }
@@ -320,6 +352,8 @@ export type MenuItemUpdateInput = {
   price?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  spiceLevel?: Prisma.IntFieldUpdateOperationsInput | number
   category?: Prisma.CategoryUpdateOneRequiredWithoutMenuItemsNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutMenuItemNestedInput
 }
@@ -331,6 +365,8 @@ export type MenuItemUncheckedUpdateInput = {
   price?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  spiceLevel?: Prisma.IntFieldUpdateOperationsInput | number
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutMenuItemNestedInput
 }
@@ -342,6 +378,8 @@ export type MenuItemCreateManyInput = {
   price: number
   imageUrl?: string | null
   isAvailable?: boolean
+  isFeatured?: boolean
+  spiceLevel?: number
   categoryId: string
 }
 
@@ -352,6 +390,8 @@ export type MenuItemUpdateManyMutationInput = {
   price?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  spiceLevel?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type MenuItemUncheckedUpdateManyInput = {
@@ -361,6 +401,8 @@ export type MenuItemUncheckedUpdateManyInput = {
   price?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  spiceLevel?: Prisma.IntFieldUpdateOperationsInput | number
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -381,11 +423,14 @@ export type MenuItemCountOrderByAggregateInput = {
   price?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   isAvailable?: Prisma.SortOrder
+  isFeatured?: Prisma.SortOrder
+  spiceLevel?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
 }
 
 export type MenuItemAvgOrderByAggregateInput = {
   price?: Prisma.SortOrder
+  spiceLevel?: Prisma.SortOrder
 }
 
 export type MenuItemMaxOrderByAggregateInput = {
@@ -395,6 +440,8 @@ export type MenuItemMaxOrderByAggregateInput = {
   price?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   isAvailable?: Prisma.SortOrder
+  isFeatured?: Prisma.SortOrder
+  spiceLevel?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
 }
 
@@ -405,11 +452,14 @@ export type MenuItemMinOrderByAggregateInput = {
   price?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   isAvailable?: Prisma.SortOrder
+  isFeatured?: Prisma.SortOrder
+  spiceLevel?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
 }
 
 export type MenuItemSumOrderByAggregateInput = {
   price?: Prisma.SortOrder
+  spiceLevel?: Prisma.SortOrder
 }
 
 export type MenuItemScalarRelationFilter = {
@@ -488,6 +538,8 @@ export type MenuItemCreateWithoutCategoryInput = {
   price: number
   imageUrl?: string | null
   isAvailable?: boolean
+  isFeatured?: boolean
+  spiceLevel?: number
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutMenuItemInput
 }
 
@@ -498,6 +550,8 @@ export type MenuItemUncheckedCreateWithoutCategoryInput = {
   price: number
   imageUrl?: string | null
   isAvailable?: boolean
+  isFeatured?: boolean
+  spiceLevel?: number
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutMenuItemInput
 }
 
@@ -537,6 +591,8 @@ export type MenuItemScalarWhereInput = {
   price?: Prisma.IntFilter<"MenuItem"> | number
   imageUrl?: Prisma.StringNullableFilter<"MenuItem"> | string | null
   isAvailable?: Prisma.BoolFilter<"MenuItem"> | boolean
+  isFeatured?: Prisma.BoolFilter<"MenuItem"> | boolean
+  spiceLevel?: Prisma.IntFilter<"MenuItem"> | number
   categoryId?: Prisma.StringFilter<"MenuItem"> | string
 }
 
@@ -547,6 +603,8 @@ export type MenuItemCreateWithoutOrderItemsInput = {
   price: number
   imageUrl?: string | null
   isAvailable?: boolean
+  isFeatured?: boolean
+  spiceLevel?: number
   category: Prisma.CategoryCreateNestedOneWithoutMenuItemsInput
 }
 
@@ -557,6 +615,8 @@ export type MenuItemUncheckedCreateWithoutOrderItemsInput = {
   price: number
   imageUrl?: string | null
   isAvailable?: boolean
+  isFeatured?: boolean
+  spiceLevel?: number
   categoryId: string
 }
 
@@ -583,6 +643,8 @@ export type MenuItemUpdateWithoutOrderItemsInput = {
   price?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  spiceLevel?: Prisma.IntFieldUpdateOperationsInput | number
   category?: Prisma.CategoryUpdateOneRequiredWithoutMenuItemsNestedInput
 }
 
@@ -593,6 +655,8 @@ export type MenuItemUncheckedUpdateWithoutOrderItemsInput = {
   price?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  spiceLevel?: Prisma.IntFieldUpdateOperationsInput | number
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -603,6 +667,8 @@ export type MenuItemCreateManyCategoryInput = {
   price: number
   imageUrl?: string | null
   isAvailable?: boolean
+  isFeatured?: boolean
+  spiceLevel?: number
 }
 
 export type MenuItemUpdateWithoutCategoryInput = {
@@ -612,6 +678,8 @@ export type MenuItemUpdateWithoutCategoryInput = {
   price?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  spiceLevel?: Prisma.IntFieldUpdateOperationsInput | number
   orderItems?: Prisma.OrderItemUpdateManyWithoutMenuItemNestedInput
 }
 
@@ -622,6 +690,8 @@ export type MenuItemUncheckedUpdateWithoutCategoryInput = {
   price?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  spiceLevel?: Prisma.IntFieldUpdateOperationsInput | number
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutMenuItemNestedInput
 }
 
@@ -632,6 +702,8 @@ export type MenuItemUncheckedUpdateManyWithoutCategoryInput = {
   price?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  spiceLevel?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 
@@ -672,6 +744,8 @@ export type MenuItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   price?: boolean
   imageUrl?: boolean
   isAvailable?: boolean
+  isFeatured?: boolean
+  spiceLevel?: boolean
   categoryId?: boolean
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   orderItems?: boolean | Prisma.MenuItem$orderItemsArgs<ExtArgs>
@@ -685,6 +759,8 @@ export type MenuItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   price?: boolean
   imageUrl?: boolean
   isAvailable?: boolean
+  isFeatured?: boolean
+  spiceLevel?: boolean
   categoryId?: boolean
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["menuItem"]>
@@ -696,6 +772,8 @@ export type MenuItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   price?: boolean
   imageUrl?: boolean
   isAvailable?: boolean
+  isFeatured?: boolean
+  spiceLevel?: boolean
   categoryId?: boolean
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["menuItem"]>
@@ -707,10 +785,12 @@ export type MenuItemSelectScalar = {
   price?: boolean
   imageUrl?: boolean
   isAvailable?: boolean
+  isFeatured?: boolean
+  spiceLevel?: boolean
   categoryId?: boolean
 }
 
-export type MenuItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "price" | "imageUrl" | "isAvailable" | "categoryId", ExtArgs["result"]["menuItem"]>
+export type MenuItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "price" | "imageUrl" | "isAvailable" | "isFeatured" | "spiceLevel" | "categoryId", ExtArgs["result"]["menuItem"]>
 export type MenuItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   orderItems?: boolean | Prisma.MenuItem$orderItemsArgs<ExtArgs>
@@ -736,6 +816,8 @@ export type $MenuItemPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     price: number
     imageUrl: string | null
     isAvailable: boolean
+    isFeatured: boolean
+    spiceLevel: number
     categoryId: string
   }, ExtArgs["result"]["menuItem"]>
   composites: {}
@@ -1168,6 +1250,8 @@ export interface MenuItemFieldRefs {
   readonly price: Prisma.FieldRef<"MenuItem", 'Int'>
   readonly imageUrl: Prisma.FieldRef<"MenuItem", 'String'>
   readonly isAvailable: Prisma.FieldRef<"MenuItem", 'Boolean'>
+  readonly isFeatured: Prisma.FieldRef<"MenuItem", 'Boolean'>
+  readonly spiceLevel: Prisma.FieldRef<"MenuItem", 'Int'>
   readonly categoryId: Prisma.FieldRef<"MenuItem", 'String'>
 }
     

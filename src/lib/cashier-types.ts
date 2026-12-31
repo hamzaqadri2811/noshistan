@@ -1,3 +1,5 @@
+import type { SelectedAddon } from "@/lib/plate-builder";
+
 export type CashierOrderStatus = "READY" | "SERVED";
 
 export type CashierOrder = {
@@ -8,6 +10,8 @@ export type CashierOrder = {
     id: string;
     name: string;
     quantity: number;
+    portion: string | null;
+    addons: SelectedAddon[];
     note: string | null;
   }[];
 };

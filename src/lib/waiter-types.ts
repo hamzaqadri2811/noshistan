@@ -1,4 +1,5 @@
 import type { OrderStatus } from "@/generated/prisma/enums";
+import type { SelectedAddon } from "@/lib/plate-builder";
 
 export type WaiterActiveStatus = Extract<
   OrderStatus,
@@ -17,6 +18,8 @@ export type WaiterOrder = {
     id: string;
     name: string;
     quantity: number;
+    portion: string | null;
+    addons: SelectedAddon[];
     note: string | null;
   }[];
 };
