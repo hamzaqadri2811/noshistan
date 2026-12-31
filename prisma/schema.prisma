@@ -52,6 +52,7 @@ model Order {
   total        Int
   status       OrderStatus @default(NEW)
   createdAt    DateTime    @default(now())
+  readyAt      DateTime?
   table        Table       @relation(fields: [tableId], references: [id])
   items        OrderItem[]
 

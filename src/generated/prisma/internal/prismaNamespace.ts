@@ -868,7 +868,8 @@ export const OrderScalarFieldEnum = {
   customerName: 'customerName',
   total: 'total',
   status: 'status',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  readyAt: 'readyAt'
 } as const
 
 export type OrderScalarFieldEnum = (typeof OrderScalarFieldEnum)[keyof typeof OrderScalarFieldEnum]
