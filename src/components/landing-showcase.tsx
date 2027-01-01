@@ -11,10 +11,8 @@ import {
   MapPin,
   QrCode,
   Sparkles,
-  Star,
   UtensilsCrossed,
 } from "lucide-react";
-import { AnimatedCounter } from "@/components/animated-counter";
 import { BrandWordmark } from "@/components/brand-wordmark";
 import { SpiceIndicator } from "@/components/spice-indicator";
 import type { MenuEntry } from "@/lib/menu-types";
@@ -24,7 +22,6 @@ type LandingShowcaseProps = {
   categories: { id: string; name: string; itemCount: number }[];
   featuredItems: MenuEntry[];
   previewItems: MenuEntry[];
-  totalDishCount: number;
 };
 
 const marqueeDishes = [
@@ -85,7 +82,6 @@ export function LandingShowcase({
   categories,
   featuredItems,
   previewItems,
-  totalDishCount,
 }: LandingShowcaseProps) {
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
@@ -216,26 +212,26 @@ export function LandingShowcase({
             <dl className="mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-border-warm pt-7">
               <div>
                 <dt className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink-muted">
-                  Menu
+                  Ordering
                 </dt>
-                <dd className="mt-1 font-serif text-2xl font-semibold text-charcoal sm:text-3xl">
-                  <AnimatedCounter value={totalDishCount} suffix="+" />
+                <dd className="mt-1 font-serif text-xl font-semibold leading-tight text-charcoal sm:text-2xl">
+                  QR table
                 </dd>
               </div>
               <div>
                 <dt className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink-muted">
-                  Avg Serve
+                  Kitchen
                 </dt>
-                <dd className="mt-1 font-serif text-2xl font-semibold text-charcoal sm:text-3xl">
-                  <AnimatedCounter value={14} suffix="m" />
+                <dd className="mt-1 font-serif text-xl font-semibold leading-tight text-charcoal sm:text-2xl">
+                  Live board
                 </dd>
               </div>
               <div>
                 <dt className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink-muted">
-                  Rating
+                  Guest
                 </dt>
-                <dd className="mt-1 font-serif text-2xl font-semibold text-charcoal sm:text-3xl">
-                  <AnimatedCounter value={4.9} decimals={1} />
+                <dd className="mt-1 font-serif text-xl font-semibold leading-tight text-charcoal sm:text-2xl">
+                  No app needed
                 </dd>
               </div>
             </dl>
@@ -306,7 +302,7 @@ export function LandingShowcase({
               </motion.div>
             </motion.div>
 
-            {/* Floating Rating Badge */}
+            {/* Floating Ordering Badge */}
             <motion.div
               style={{ y: chipY1 }}
               initial={{ opacity: 0, x: -16 }}
@@ -315,11 +311,11 @@ export function LandingShowcase({
               className="absolute left-0 top-6 flex items-center gap-2.5 rounded-full border border-border-warm bg-cream-card px-4 py-2.5 shadow-warm-sm sm:-left-6 sm:top-10"
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-saffron-soft text-saffron-deep">
-                <Star className="h-4 w-4 fill-saffron text-saffron" aria-hidden="true" />
+                <QrCode className="h-4 w-4 text-saffron" aria-hidden="true" />
               </span>
               <div className="leading-tight">
-                <p className="text-xs font-bold text-charcoal">4.9 rated</p>
-                <p className="text-[11px] text-ink-muted">2,400+ plates</p>
+                <p className="text-xs font-bold text-charcoal">Scan to order</p>
+                <p className="text-[11px] text-ink-muted">No app needed</p>
               </div>
             </motion.div>
 

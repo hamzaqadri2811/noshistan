@@ -52,7 +52,6 @@ export async function LandingData() {
       }))}
       featuredItems={featuredItems.length > 0 ? featuredItems : allItems.slice(0, 3)}
       previewItems={previewItems}
-      totalDishCount={allItems.length}
     />
   );
 }
